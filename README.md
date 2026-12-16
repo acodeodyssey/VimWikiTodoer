@@ -13,11 +13,13 @@ Manage vimwiki todos from the terminal, a popup, the browser or a simple command
 ```bash
 git clone https://github.com/acodeodyssey/VimWikiTodoer.git
 cd VimWikiTodoer
-pip install -r requirements.txt
-export TODO_VIMWIKI_DIR=~/vimwiki          # folder with your index.wiki (default: ~/vimwiki)
-alias tdb="python3 $PWD/todo_web/tui.py"   # put both lines into your ~/.zshrc or ~/.bashrc
-tdb                                        # or: tdb --wiki DIR
+./install.sh --wiki ~/vimwiki    # folder with your index.wiki
+tdb                              # or: tdb --wiki DIR
 ```
+
+`install.sh` installs the Python packages, writes your settings to `~/.config/todo_web/env` (outside the repo)
+and creates the command `~/.local/bin/tdb`. Run it again to change a setting; `./install.sh --help` lists all
+options, e.g. `--shortcuts` for the MATE hotkeys.
 
 Press `?` in the board for all keys. Todos are read from the pages linked in `index.wiki`.
 Keep the folders together: the board needs `todo_menu/` and `todo_helper.py`.

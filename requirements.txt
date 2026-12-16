@@ -1,5 +1,5 @@
-colorama==0.4.6
-termcolor==2.3.0
+colorama>=0.4.4
+termcolor>=2.3
 textual>=8.2
 rich>=14
 flask>=3.0

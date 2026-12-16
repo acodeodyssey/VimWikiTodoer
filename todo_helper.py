@@ -20,6 +20,23 @@ GRUVBOX_COLORS = {
     'aqua': (142, 192, 124),
 }
 
+
+def load_env_file():
+    """TODO_* settings from ~/.config/todo_web/env (written by install.sh), so that hotkeys and other
+    starts without a shell profile get them too. Variables that are already set win."""
+    path = os.environ.get("TODO_ENV_FILE") or os.path.expanduser("~/.config/todo_web/env")
+    try:
+        with open(path, encoding="utf-8") as file:
+            lines = file.read().splitlines()
+    except OSError:
+        return
+    for line in lines:
+        key, sep, value = line.partition("=")
+        if sep and key.strip().startswith("TODO_"):
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+load_env_file()
 VIMWIKI_DIR = os.path.expanduser(os.environ.get("TODO_VIMWIKI_DIR", "~/vimwiki"))
 INDEX_FILE = os.path.join(VIMWIKI_DIR, "index.wiki")
 
