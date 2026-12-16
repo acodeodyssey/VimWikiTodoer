@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo Board</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/theme.css" id="theme-css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">◉ todo</div>
+    <nav class="tabs" id="tabs"></nav>
+    <span class="spacer"></span>
+    <button class="ghost theme-btn" id="theme-btn" title="Farben: Wada-Sanzo-Kombination für Board, TUI, Popup, tmux, vim und WezTerm">◐ Farben</button>
+    <button class="next-event" id="next-event" hidden title="nächster Termin · Klick: Woche"></button>
+  </header>
+  <div class="filters" id="filters"></div>
+  <main id="main"></main>
+
+  <aside class="drawer" id="drawer" hidden></aside>
+  <div class="modal-back" id="modal" hidden></div>
+  <div class="focus" id="focus" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
