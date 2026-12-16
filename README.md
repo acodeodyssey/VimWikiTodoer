@@ -17,7 +17,7 @@ cd VimWikiTodoer
 tdb                              # or: tdb --wiki DIR
 ```
 
-`install.sh` installs the Python packages, writes your settings to `~/.config/todo_web/env` (outside the repo)
+`install.sh` installs tmux and zsh if they are missing (with sudo, `--no-system` skips that) and the Python packages, writes your settings to `~/.config/todo_web/env` (outside the repo)
 and creates the command `~/.local/bin/tdb`. Run it again to change a setting; `./install.sh --help` lists all
 options, e.g. `--shortcuts` for the MATE hotkeys.
 
