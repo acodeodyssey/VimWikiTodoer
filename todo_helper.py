@@ -80,6 +80,8 @@ def load_all_todos():
     all_lines = {}
     files_to_check = [INDEX_FILE] + find_linked_files()
     for file_path in files_to_check:
+        if not os.path.isfile(file_path):  # linked, but the page was never created
+            continue
         file_todos, lines = load_todos_from_file(file_path)
         todos.extend(file_todos)
         all_lines[file_path] = lines
