@@ -663,6 +663,7 @@ class TodoTUI(App):
     Screen { background: ansi_default; layers: base drag; }  /* the terminal's own background: WezTerm's transparency */
     TabbedContent, ContentSwitcher, TabPane, .view, .bento { background: transparent; }
     Tabs { background: $surface; }  /* the menu bar: own colour, so only WezTerm's text_background_opacity applies */
+    App.plain Tabs { background: transparent; }  /* TODO_TUI_PLAIN=1: no bar behind the tabs */
     Tab { background: transparent; }
     App.opaque Screen { background: $background; }
     TabbedContent, ContentSwitcher, TabPane { height: 1fr; }
@@ -789,6 +790,7 @@ class TodoTUI(App):
         # transparency like the terminal (WezTerm's window_background_opacity): the screen is drawn with the
         # terminal's default background; TODO_TUI_OPAQUE=1 paints the theme background instead
         self.opaque = os.environ.get("TODO_TUI_OPAQUE") == "1"
+        self.set_class(os.environ.get("TODO_TUI_PLAIN") == "1", "plain")
         if self.opaque:
             self.add_class("opaque")
         else:
