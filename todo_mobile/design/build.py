@@ -71,9 +71,9 @@ def sheet(title, body):
 {body}</section>'''
 def group(t, b): return f'<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; line-height: 18px; color: #c5bf9c">{t}</p>{b}</div>'
 detail = sheet("Todo", f'''<div><label for="edit" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">{{{{ sel.page }}}}</label><input id="edit" value="{{{{ sel.text }}}}" onChange="{{{{ sel.setText }}}}" style="{FIELD} font-size: 18px"></div>
-{group("Stand", chips("sel.states"))}
-{group("Datum", chips("sel.dates"))}
-{group("Markierung", chips("sel.flags"))}
+{group("Stand", chips("sel.states").replace("display: flex; flex-wrap: wrap;", "display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));", 1))}
+{group("Datum", chips("sel.dates").replace("min-height: 44px;", "min-height: 44px; flex: 1 0 auto;", 1))}
+{group("Markierung", chips("sel.flags").replace("display: flex; flex-wrap: wrap;", "display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", 1))}
 <div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 14px; color: #c5bf9c">Schritte</p><sc-for list="{{{{ sel.steps }}}}" as="s" hint-placeholder-count="3"><button onClick="{{{{ s.toggle }}}}" aria-pressed="{{{{ s.done }}}}" style="{BTN} min-height: 44px; display: flex; align-items: center; gap: 12px; text-align: left; color: {{{{ s.ink }}}}; text-decoration: {{{{ s.deco }}}}"><span style="flex: none; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2px solid {{{{ s.ring }}}}; background: {{{{ s.fill }}}}"></span>{{{{ s.text }}}}</button></sc-for>
 <form onSubmit="{{{{ addStep }}}}" style="display: flex; gap: 8px"><input id="step" aria-label="Neuer Schritt" value="{{{{ step }}}}" onChange="{{{{ setStep }}}}" placeholder="Schritt hinzufügen" style="{FIELD} flex: 1; min-width: 0"><button type="submit" style="{PRIMARY}">Anfügen</button></form></div>
 <button onClick="{{{{ sel.remove }}}}" style="{BTN} align-self: flex-start; min-height: 44px; color: #e07f7d">Todo löschen</button>''')
