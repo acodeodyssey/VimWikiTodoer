@@ -21,7 +21,7 @@ input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;wi
 <header><p style="margin: 0 0 2px; font-size: 15px; color: #a19c80">Donnerstag, 24. Dezember</p><h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em">Heute</h1></header>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 10px">
 <section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; grid-column: span 2; padding: 18px 14px 12px"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #c5bf9c">Nächster Termin</h2><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 26px; line-height: 32px; color: #97acc8">14:00</p><p style="margin: 0; font-size: 15px; line-height: 20px">Kaffee mit Mara</p></section>
-<section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; padding: 18px 0 12px; text-align: center"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #e07f7d">Spät</h2><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 32px; line-height: 52px; color: #e07f7d">{{ nLate }}</p></section>
+<button onClick="{{ lateTile.pick }}" aria-pressed="{{ lateTile.on }}" style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; border-color: {{ lateTile.line }}; background: {{ lateTile.bg }}; color: inherit; font: inherit; padding: 18px 0 12px; text-align: center; cursor: pointer"><span style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #e07f7d">Spät</span><span style="display: block; font-family: 'IBM Plex Mono', monospace; font-size: 32px; line-height: 52px; color: #e07f7d">{{ nLate }}</span></button>
 <button onClick="{{ openTile.pick }}" aria-pressed="{{ openTile.on }}" style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; border-color: {{ openTile.line }}; background: {{ openTile.bg }}; color: inherit; font: inherit; padding: 18px 0 12px; text-align: center; cursor: pointer"><span style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #c5bf9c">Offen</span><span style="display: block; font-family: 'IBM Plex Mono', monospace; font-size: 32px; line-height: 52px">{{ nOpen }}</span></button>
 <section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; grid-column: span 4; padding: 12px 0 0; overflow: visible"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #97acc8">{{ todayTitle }}</h2><sc-for list="{{ today }}" as="t" hint-placeholder-count="4">
 <div style="display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid #1f261c">
@@ -32,7 +32,7 @@ input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;wi
 </button>
 </div>
 </sc-for><sc-if value="{{ noToday }}" hint-placeholder-val="{{ false }}">
-<p style="margin: 0; padding: 10px 14px 18px; color: #a19c80">Für heute ist nichts mehr offen.</p>
+<p style="margin: 0; padding: 10px 14px 18px; color: #a19c80">{{ todayEmpty }}</p>
 </sc-if></section>
 <section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; grid-column: span 4; padding: 12px 0 0"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #86b480">Erledigt</h2><sc-for list="{{ done }}" as="t" hint-placeholder-count="1">
 <div style="display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid #1f261c">
@@ -170,7 +170,7 @@ class Component extends DCLogic {
     super(props);
     const s = (props && props.start) || 'heute';
     this.state = {
-      pages: PAGES, prev: null, toast: '', lane: 'open', allOpen: false, filter: [], isPick: false, q: '', note: '', step: '',
+      pages: PAGES, prev: null, toast: '', lane: 'open', only: '', filter: [], isPick: false, q: '', note: '', step: '',
       tab: { neu: 'heute', detail: 'heute', seite: 'wiki', quelltext: 'wiki' }[s] || s,
       page: s === 'seite' || s === 'quelltext' ? 'Umzug' : '', raw: s === 'quelltext',
       sel: s === 'detail' ? { page: 'Umzug', i: 3 } : null, isNew: s === 'neu',
@@ -241,6 +241,7 @@ class Component extends DCLogic {
     const all = this.read(), rank = (t) => (t.urgent ? 0 : 2) + (t.star ? 0 : 1) + (t.date ? num(t.date) : 1400) * 10;
     const open = all.filter((t) => t.c !== 'x').sort((a, b) => rank(a) - rank(b)), done = all.filter((t) => t.c === 'x');
     const due = open.filter((t) => t.date && num(t.date) <= num(TODAY)), names = Object.keys(S.pages);
+    const late = due.filter((t) => t.date !== TODAY), todo = { open, late }[S.only] || due;
     const LANES = { open: ['Offen', (t) => t.c === ' ' && !t.who], doing: ['In Arbeit', (t) => t.c !== ' ' && t.c !== 'x' && !t.who], wait: ['Wartet', (t) => t.who && t.c !== 'x'], done: ['Erledigt', (t) => t.c === 'x'] };
     const shown = [...open, ...done].filter((t) => !S.filter.length || S.filter.includes(t.page));
     const lane = shown.filter(LANES[S.lane][1]).map((t) => this.row(t));
@@ -285,9 +286,11 @@ class Component extends DCLogic {
       isHeute: S.tab === 'heute', isTodos: S.tab === 'todos', isWiki: S.tab === 'wiki' && !S.page, isSeite: S.tab === 'wiki' && !!S.page, isJournal: S.tab === 'journal',
       nav, sel, isDetail: !!t, isNew: S.isNew, toast: S.toast, undo: () => this.setState((s) => ({ pages: s.prev || s.pages, prev: null, toast: '', sel: null })),
       close: set({ sel: null, isNew: false, isPick: false }), openNew: set({ isNew: true, sel: null, toast: '', dPage: S.page || S.dPage }),
-      nLate: due.filter((x) => x.date !== TODAY).length, nOpen: open.length, // "Zu tun" shows what is due; the tile "Offen" switches it to every open todo and back
-      today: (S.allOpen ? open : due).map((x) => this.row(x)), noToday: !(S.allOpen ? open : due).length, todayTitle: S.allOpen ? 'Alle offenen' : 'Zu tun',
-      openTile: { on: S.allOpen, pick: set({ allOpen: !S.allOpen }), line: S.allOpen ? '#97acc8' : '#4c4f3f', bg: S.allOpen ? '#1c2630' : '#0f130d' }, done: done.map((x) => this.row(x)),
+      nLate: late.length, nOpen: open.length, // "Zu tun" shows what is due; the tiles "Spät" and "Offen" switch it to overdue or every open todo and back
+      today: todo.map((x) => this.row(x)), noToday: !todo.length, todayTitle: { open: 'Alle offenen', late: 'Überfällig' }[S.only] || 'Zu tun',
+      todayEmpty: { open: 'Nichts mehr offen.', late: 'Nichts überfällig.' }[S.only] || 'Für heute ist nichts mehr offen.',
+      lateTile: { on: S.only === 'late', pick: set({ only: S.only === 'late' ? '' : 'late' }), line: S.only === 'late' ? '#e07f7d' : '#4c4f3f', bg: S.only === 'late' ? '#2a1817' : '#0f130d' },
+      openTile: { on: S.only === 'open', pick: set({ only: S.only === 'open' ? '' : 'open' }), line: S.only === 'open' ? '#97acc8' : '#4c4f3f', bg: S.only === 'open' ? '#1c2630' : '#0f130d' }, done: done.map((x) => this.row(x)),
       lanes: Object.keys(LANES).map((k) => ({ ...chip(LANES[k][0], S.lane === k, set({ lane: k })), n: shown.filter(LANES[k][1]).length })),
       laneTitle: LANES[S.lane][0], lane, laneEmpty: !lane.length,
       isPick: S.isPick, openPick: set({ isPick: true, toast: '' }), filterLabel: S.filter.length ? S.filter.join(', ') : 'Alle Seiten',

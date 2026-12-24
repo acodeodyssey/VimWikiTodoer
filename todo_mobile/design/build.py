@@ -47,9 +47,9 @@ def select(id, value, change, options):
 heute = f'''<header><p style="margin: 0 0 2px; font-size: 15px; color: #a19c80">Donnerstag, 24. Dezember</p><h1 style="{H1}">Heute</h1></header>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 10px">
 <section style="{BOX} grid-column: span 2; padding: 18px 14px 12px">{label("Nächster Termin")}<p style="margin: 0; {MONO} font-size: 26px; line-height: 32px; color: #97acc8">14:00</p><p style="margin: 0; font-size: 15px; line-height: 20px">Kaffee mit Mara</p></section>
-<section style="{BOX} padding: 18px 0 12px; text-align: center">{label("Spät", "#e07f7d")}<p style="margin: 0; {MONO} font-size: 32px; line-height: 52px; color: #e07f7d">{{{{ nLate }}}}</p></section>
+<button onClick="{{{{ lateTile.pick }}}}" aria-pressed="{{{{ lateTile.on }}}}" style="{BOX} border-color: {{{{ lateTile.line }}}}; background: {{{{ lateTile.bg }}}}; color: inherit; font: inherit; padding: 18px 0 12px; text-align: center; cursor: pointer">{label("Spät", "#e07f7d").replace("h2", "span")}<span style="display: block; {MONO} font-size: 32px; line-height: 52px; color: #e07f7d">{{{{ nLate }}}}</span></button>
 <button onClick="{{{{ openTile.pick }}}}" aria-pressed="{{{{ openTile.on }}}}" style="{BOX} border-color: {{{{ openTile.line }}}}; background: {{{{ openTile.bg }}}}; color: inherit; font: inherit; padding: 18px 0 12px; text-align: center; cursor: pointer">{label("Offen").replace("h2", "span")}<span style="display: block; {MONO} font-size: 32px; line-height: 52px">{{{{ nOpen }}}}</span></button>
-<section style="{BOX} grid-column: span 4; padding: 12px 0 0; overflow: visible">{label("{{ todayTitle }}", "#97acc8")}{rows("today", 4)}{iff("noToday", '<p style="margin: 0; padding: 10px 14px 18px; color: #a19c80">Für heute ist nichts mehr offen.</p>')}</section>
+<section style="{BOX} grid-column: span 4; padding: 12px 0 0; overflow: visible">{label("{{ todayTitle }}", "#97acc8")}{rows("today", 4)}{iff("noToday", '<p style="margin: 0; padding: 10px 14px 18px; color: #a19c80">{{ todayEmpty }}</p>')}</section>
 <section style="{BOX} grid-column: span 4; padding: 12px 0 0">{label("Erledigt", "#86b480")}{rows("done", 1)}</section>
 </div>'''
 todos = f'''<h1 style="{H1}">Todos</h1>
