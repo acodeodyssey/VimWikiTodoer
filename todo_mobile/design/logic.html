@@ -11,6 +11,7 @@ const RE = /^(\s*)- \[(.)\] (.*)$/;
 const num = (d) => { const n = +d.slice(3, 5) * 100 + +d.slice(0, 2); return n < 600 ? n + 1200 : n; };
 const day = (d) => ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(num(d) > 1231 ? 2027 : 2026, +d.slice(3, 5) - 1, +d.slice(0, 2)).getDay()] + ' ' + d;
 const iso = (d) => (d ? (num(d) > 1231 ? '2027-' : '2026-') + d.slice(3, 5) + '-' + d.slice(0, 2) : '');
+const fromIso = (v) => (v ? v.slice(8, 10) + '.' + v.slice(5, 7) + '.' : '');
 function parse(line) {
   const m = RE.exec(line);
   if (!m) return null;
@@ -28,7 +29,7 @@ function parse(line) {
 const build = (t) => t.indent + '- [' + t.c + '] ' + (t.star ? '* ' : '') + (t.urgent ? '! ' : '') + (t.who ? '-> ' + t.who + ': ' : '') + t.text + (t.date ? ' @' + t.date : '') + (t.stamp ? ' ' + t.stamp : '');
 const stamp = () => { const n = new Date(), p = (x) => String(x).padStart(2, '0'); return '✓24.12.2026 ' + p(n.getHours()) + ':' + p(n.getMinutes()); };
 const chip = (label, on, pick) => ({ label, on, pick, line: on ? '#97acc8' : '#4c4f3f', bg: on ? '#97acc8' : 'transparent', ink: on ? '#070906' : '#f5ecc2' });
-const DATES = [['ohne', ''], ['heute', '24.12.'], ['morgen', '25.12.'], ['Mo 28.12.', '28.12.']];
+const DATES = [['ohne', ''], ['heute', '24.12.'], ['morgen', '25.12.']];
 
 class Component extends DCLogic {
   constructor(props) {
@@ -110,11 +111,12 @@ class Component extends DCLogic {
     const sel = t ? {
       page: t.page, text: t.text, setText: (e) => this.change(t, { text: e.target.value }),
       states: [['Offen', ' '], ['In Arbeit', 'o'], ['Erledigt', 'x']].map(([l, c]) => chip(l, t.c === c, () => this.change(t, { c }))),
-      dates: (t.date && !DATES.some((d) => d[1] === t.date) ? [[day(t.date), t.date], ...DATES] : DATES).map(([l, d]) => chip(l, t.date === d, () => this.change(t, { date: d }))),
+      iso: iso(t.date), setIso: (e) => this.change(t, { date: fromIso(e.target.value) }),
+      dates: DATES.map(([l, d]) => chip(l, t.date === d, () => this.change(t, { date: d }))),
       flags: [chip('* wichtig', t.star, () => this.change(t, { star: !t.star })), chip('! dringend', t.urgent, () => this.change(t, { urgent: !t.urgent }))],
       steps: t.steps.map((s) => { const x = s.c === 'x'; return { text: s.text, done: x, ink: x ? '#a19c80' : '#f5ecc2', deco: x ? 'line-through' : 'none', ring: x ? '#86b480' : '#a19c80', fill: x ? '#86b480' : 'transparent', toggle: () => this.change(s, { c: x ? ' ' : 'x' }) }; }),
       remove: () => { const l = S.pages[t.page].split('\n'); l.splice(t.i, 1 + t.steps.length); this.commit(t.page, l, 'Gelöscht', { sel: null }); }
-    } : { page: '', text: '', states: [], dates: [], flags: [], steps: [] };
+    } : { page: '', text: '', states: [], dates: [], flags: [], steps: [], iso: '' };
     const draftLine = build({ indent: '', c: ' ', star: S.dStar, urgent: S.dUrgent, who: '', text: S.draft.trim() || '…', date: S.dDate, stamp: '' });
     const addTodo = (e) => { e.preventDefault(); if (!S.draft.trim()) return; const l = S.pages[S.dPage].split('\n'); let at = l.indexOf('== Todos =='); if (at < 0) { l.push('== Todos =='); at = l.length - 1; } l.splice(at + 1, 0, draftLine); this.commit(S.dPage, l, 'Zu ' + S.dPage + ' hinzugefügt', { isNew: false, draft: '', dStar: false, dUrgent: false }); };
     const nav = {};
@@ -137,8 +139,8 @@ class Component extends DCLogic {
       addStep: (e) => { e.preventDefault(); if (!t || !S.step.trim()) return; const l = S.pages[t.page].split('\n'); l.splice(t.i + 1 + t.steps.length, 0, '    - [ ] ' + S.step.trim()); this.commit(t.page, l, '', { step: '' }); },
       draft: S.draft, // a todo is one line in the wiki: Enter adds it, pasted line breaks become spaces
       setDraft: (e) => this.setState({ draft: e.target.value.replace(/\s*\n\s*/g, ' ') }), draftKey: (e) => { if (e.key === 'Enter') addTodo(e); },
-      dPage: S.dPage, setDPage: field('dPage'), draftPages: names.map((name) => ({ name })), dIso: iso(S.dDate), setDIso: (e) => { const [, m, d] = e.target.value.split('-'); this.setState({ dDate: d ? d + '.' + m + '.' : '' }); },
-      draftDates: DATES.slice(0, 3).map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
+      dPage: S.dPage, setDPage: field('dPage'), draftPages: names.map((name) => ({ name })), dIso: iso(S.dDate), setDIso: (e) => this.setState({ dDate: fromIso(e.target.value) }),
+      draftDates: DATES.map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
       draftFlags: [chip('* wichtig', S.dStar, set({ dStar: !S.dStar })), chip('! dringend', S.dUrgent, set({ dUrgent: !S.dUrgent }))],
       addTodo
     };
