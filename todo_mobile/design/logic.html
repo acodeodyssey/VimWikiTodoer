@@ -44,6 +44,23 @@ class Component extends DCLogic {
       diary: [['Do 24.12.', ['09:40 Küche ist 3,10 m breit, die Zeile passt also.']]]
     };
   }
+  // after a tap on the page: cursor at the end of line `to`, line `from` at the top of the field
+  rawRef = (el) => {
+    if (!el || !this.jump) return;
+    const { from, to } = this.jump, text = el.value, lines = text.split('\n'), at = lines.slice(0, to + 1).join('\n').length;
+    this.jump = null;
+    // measure the text above `from` in the field itself, so wrapped lines count too (24 = its padding)
+    const height = el.style.height;
+    el.style.height = '0px';
+    el.value = lines.slice(0, from).join('\n');
+    const top = from ? el.scrollHeight - 24 : 0;
+    el.value = text;
+    el.style.height = height;
+    el.focus({ preventScroll: true });
+    el.setSelectionRange(at, at);
+    el.scrollTop = top;
+  };
+  editAt(from, to) { this.jump = { from, to }; this.setState({ raw: true, toast: '' }); }
   componentWillUnmount() { clearTimeout(this.timer); }
   commit(page, lines, toast, more) {
     this.setState((s) => ({ pages: { ...s.pages, [page]: lines.join('\n') }, prev: toast ? s.pages : s.prev, toast: toast || s.toast, ...more }));
@@ -101,12 +118,20 @@ class Component extends DCLogic {
     if (S.page) S.pages[S.page].split('\n').forEach((line, i) => {
       const h = /^(=+) (.*?) =+\s*$/.exec(line);
       if (h && h[1].length === 1) return;
-      if (h && h[1].length === 2) return void sections.push({ title: h[2], todos: [], lines: [] });
-      if (!sections.length) { if (!line.trim()) return; sections.push({ title: 'Seite', todos: [], lines: [] }); }
+      if (h && h[1].length === 2) return void sections.push({ title: h[2], todos: [], lines: [], from: i, to: i });
+      if (!sections.length) { if (!line.trim()) return; sections.push({ title: 'Seite', todos: [], lines: [], from: i, to: i }); }
       const sec = sections[sections.length - 1], t = all.find((x) => x.page === S.page && x.i === i);
+      if (line.trim()) sec.to = i;
       if (t) sec.todos.push(this.row(t, true));
       else if (!parse(line) && line.trim()) sec.lines.push({ text: h ? h[2] : line, weight: h ? 600 : 400, ink: h ? '#c5bf9c' : '#f5ecc2' });
     });
+    for (const sec of sections) {
+      sec.hasText = !!sec.lines.length || !sec.todos.length;
+      const noTodos = sec.title === 'Todos' && !sec.lines.length; // an empty todo list offers a new todo, not the wiki text
+      if (!sec.lines.length) sec.lines = [{ text: noTodos ? 'Noch keine Todos. Antippen zum Hinzufügen.' : 'Noch leer. Antippen zum Schreiben.', weight: 400, ink: '#a19c80' }];
+      sec.editLabel = noTodos ? 'Neues Todo' : sec.title + ' bearbeiten';
+      sec.edit = noTodos ? set({ isNew: true, dPage: S.page, toast: '' }) : () => this.editAt(sec.from, sec.to);
+    }
     const t = S.sel && all.find((x) => x.page === S.sel.page && x.i === S.sel.i);
     const sel = t ? {
       page: t.page, text: t.text, setText: (e) => this.change(t, { text: e.target.value }),
@@ -138,7 +163,7 @@ class Component extends DCLogic {
       }),
       q: S.q, setQ: field('q'), searching: !!q, notSearching: !q, hits, noHits: !hits.length,
       pageTiles: names.map((n, i) => { const o = open.filter((x) => x.page === n), l = o.filter((x) => x.date && num(x.date) < num(TODAY)).length; return { name: n, n: o.length, span: i % 3 === 0 ? 2 : 1, info: l ? l + ' überfällig' : 'offen', open: set({ page: n, raw: false }) }; }),
-      page: S.page, back: set({ page: '', raw: false }), raw: S.raw, reading: !S.raw, rawLabel: S.raw ? 'Lesen' : 'Bearbeiten', toggleRaw: set({ raw: !S.raw }), rawText: S.pages[S.page] || '', setRaw: (e) => this.commit(S.page, e.target.value.split('\n')), sections,
+      page: S.page, back: set({ page: '', raw: false }), rawRef: this.rawRef, raw: S.raw, reading: !S.raw, rawLabel: S.raw ? 'Lesen' : 'Bearbeiten', toggleRaw: set({ raw: !S.raw }), rawText: S.pages[S.page] || '', setRaw: (e) => this.commit(S.page, e.target.value.split('\n')), sections,
       note: S.note, setNote: field('note'), days: [...S.diary.map(([d, lines]) => ({ n: 9999, day: d, lines })), ...notes].sort((a, b) => b.n - a.n),
       saveNote: (e) => { e.preventDefault(); const x = S.note.trim(); if (x) this.setState({ note: '', diary: [[S.diary[0][0], [...S.diary[0][1], stamp().split(' ')[1] + ' ' + x]]] }); },
       step: S.step, setStep: field('step'),
