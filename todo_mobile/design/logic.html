@@ -119,7 +119,7 @@ class Component extends DCLogic {
     if (S.page) S.pages[S.page].split('\n').forEach((line, i) => {
       const h = /^(=+) (.*?) =+\s*$/.exec(line);
       if (h && h[1].length === 1) return;
-      if (h && h[1].length === 2) return void sections.push({ title: h[2], todos: [], lines: [], from: i, to: i });
+      if (h && h[1].length === 2) return void sections.push({ title: h[2] === 'Todos' ? 'To Dos' : h[2], todos: [], lines: [], from: i, to: i });
       if (!sections.length) { if (!line.trim()) return; sections.push({ title: 'Seite', todos: [], lines: [], from: i, to: i }); }
       const sec = sections[sections.length - 1], t = all.find((x) => x.page === S.page && x.i === i);
       if (line.trim()) sec.to = i;
@@ -128,9 +128,9 @@ class Component extends DCLogic {
     });
     for (const sec of sections) {
       sec.hasText = !!sec.lines.length || !sec.todos.length;
-      const noTodos = sec.title === 'Todos' && !sec.lines.length; // an empty todo list offers a new todo, not the wiki text
-      if (!sec.lines.length) sec.lines = [{ text: noTodos ? 'Noch keine Todos. Antippen zum Hinzufügen.' : 'Noch leer. Antippen zum Schreiben.', weight: 400, ink: '#a19c80' }];
-      sec.editLabel = noTodos ? 'Neues Todo' : sec.title + ' bearbeiten';
+      const noTodos = sec.title === 'To Dos' && !sec.lines.length; // an empty todo list offers a new todo, not the wiki text
+      if (!sec.lines.length) sec.lines = [{ text: noTodos ? 'Noch keine To Dos. Antippen zum Hinzufügen.' : 'Noch leer. Antippen zum Schreiben.', weight: 400, ink: '#a19c80' }];
+      sec.editLabel = noTodos ? 'Neues To Do' : sec.title + ' bearbeiten';
       sec.edit = noTodos ? set({ isNew: true, dPage: S.page, toast: '' }) : () => this.editAt(sec.from, sec.to);
     }
     const t = S.sel && all.find((x) => x.page === S.sel.page && x.i === S.sel.i);

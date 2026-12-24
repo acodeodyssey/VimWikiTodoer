@@ -24,7 +24,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Todos",
+   "title": "To Dos",
    "is_interactive": true,
    "radius": 44
   },
@@ -33,7 +33,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Neues Todo",
+   "title": "Neues To Do",
    "is_interactive": true,
    "radius": 44
   },
@@ -42,7 +42,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Todo bearbeiten",
+   "title": "To Do bearbeiten",
    "is_interactive": true,
    "radius": 44
   },
