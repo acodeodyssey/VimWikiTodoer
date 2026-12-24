@@ -10,6 +10,7 @@ const PAGES = {
 const RE = /^(\s*)- \[(.)\] (.*)$/;
 const num = (d) => { const n = +d.slice(3, 5) * 100 + +d.slice(0, 2); return n < 600 ? n + 1200 : n; };
 const day = (d) => ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(num(d) > 1231 ? 2027 : 2026, +d.slice(3, 5) - 1, +d.slice(0, 2)).getDay()] + ' ' + d;
+const iso = (d) => (d ? (num(d) > 1231 ? '2027-' : '2026-') + d.slice(3, 5) + '-' + d.slice(0, 2) : '');
 function parse(line) {
   const m = RE.exec(line);
   if (!m) return null;
@@ -134,7 +135,8 @@ class Component extends DCLogic {
       step: S.step, setStep: field('step'),
       addStep: (e) => { e.preventDefault(); if (!t || !S.step.trim()) return; const l = S.pages[t.page].split('\n'); l.splice(t.i + 1 + t.steps.length, 0, '    - [ ] ' + S.step.trim()); this.commit(t.page, l, '', { step: '' }); },
       draft: S.draft, setDraft: field('draft'), preview: draftLine,
-      dPage: S.dPage, setDPage: field('dPage'), draftPages: names.map((name) => ({ name })), draftDates: DATES.map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
+      dPage: S.dPage, setDPage: field('dPage'), draftPages: names.map((name) => ({ name })), dIso: iso(S.dDate), setDIso: (e) => { const [, m, d] = e.target.value.split('-'); this.setState({ dDate: d ? d + '.' + m + '.' : '' }); },
+      draftDates: DATES.slice(0, 3).map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
       draftFlags: [chip('* wichtig', S.dStar, set({ dStar: !S.dStar })), chip('! dringend', S.dUrgent, set({ dUrgent: !S.dUrgent }))],
       addTodo: (e) => { e.preventDefault(); if (!S.draft.trim()) return; const l = S.pages[S.dPage].split('\n'); let at = l.indexOf('== Todos =='); if (at < 0) { l.push('== Todos =='); at = l.length - 1; } l.splice(at + 1, 0, draftLine); this.commit(S.dPage, l, 'Zu ' + S.dPage + ' hinzugefügt', { isNew: false, draft: '', dStar: false, dUrgent: false }); }
     };

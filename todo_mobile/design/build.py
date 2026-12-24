@@ -13,6 +13,7 @@ HEAD = '''<!doctype html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 body{margin:0}
+#newdate::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%%;height:100%%;opacity:0;cursor:pointer}
 </style>
 </helmet>
 '''
@@ -77,7 +78,7 @@ detail = sheet("Todo", f'''<div><label for="edit" style="display: block; margin-
 <button onClick="{{{{ sel.remove }}}}" style="{BTN} align-self: flex-start; min-height: 44px; color: #e07f7d">Todo löschen</button>''')
 neu = sheet("Neues Todo", f'''<form onSubmit="{{{{ addTodo }}}}" style="display: flex; flex-direction: column; gap: 16px"><div><label for="new" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Was ist zu tun?</label><input id="new" value="{{{{ draft }}}}" onChange="{{{{ setDraft }}}}" placeholder="Zum Beispiel: Kisten bestellen" style="{FIELD} font-size: 18px"></div>
 <div><label for="newpage" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Seite</label><div style="position: relative"><select id="newpage" value="{{{{ dPage }}}}" onChange="{{{{ setDPage }}}}" style="{FIELD} height: 48px; padding: 0 44px 0 12px; appearance: none; -webkit-appearance: none; cursor: pointer"><sc-for list="{{{{ draftPages }}}}" as="p" hint-placeholder-count="4"><option value="{{{{ p.name }}}}">{{{{ p.name }}}}</option></sc-for></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#97acc8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 14px; top: 14px; pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div></div>
-{group("Datum", chips("draftDates"))}
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="newdate" style="font-size: 14px; line-height: 18px; color: #c5bf9c">Datum</label><div style="position: relative"><input id="newdate" type="date" min="2026-12-24" max="2027-05-31" value="{{{{ dIso }}}}" onChange="{{{{ setDIso }}}}" style="{FIELD} height: 48px; padding: 0 44px 0 12px; text-align: left; appearance: none; -webkit-appearance: none; color-scheme: dark; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#97acc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 14px; top: 14px; pointer-events: none"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></div>{chips("draftDates")}</div>
 {group("Markierung", chips("draftFlags"))}
 <div style="border-radius: 10px; background: #070906; padding: 12px"><p style="margin: 0 0 4px; font-size: 13px; color: #a19c80">So steht es im Wiki</p><code style="{MONO} font-size: 14px; line-height: 20px; overflow-wrap: anywhere">{{{{ preview }}}}</code></div>
 <button type="submit" style="{PRIMARY}">Hinzufügen</button></form>''')
