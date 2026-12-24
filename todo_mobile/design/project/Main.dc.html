@@ -48,7 +48,7 @@ input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;wi
 <sc-if value="{{ isTodos }}" hint-placeholder-val="{{ false }}">
 <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em">Todos</h1>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ lanes }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 14px; line-height: 18px; min-height: 60px; padding: 4px 2px; border-radius: 12px; cursor: pointer"><span style="display: block; font-family: 'IBM Plex Mono', monospace; font-size: 20px; line-height: 26px">{{ c.n }}</span>{{ c.label }}</button></sc-for></div>
-<div style="position: relative"><select id="filter" aria-label="Seite" value="{{ filter }}" onChange="{{ setFilter }}" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; height: 48px; padding: 0 44px 0 12px; appearance: none; -webkit-appearance: none; cursor: pointer"><sc-for list="{{ filters }}" as="p" hint-placeholder-count="4"><option value="{{ p.name }}">{{ p.label }}</option></sc-for></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#97acc8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 14px; top: 14px; pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div>
+<button onClick="{{ openPick }}" aria-haspopup="dialog" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; height: 48px; padding: 0 14px 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ filterLabel }}</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#97acc8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m6 9 6 6 6-6"/></svg></button>
 <section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; padding: 12px 0 0"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #97acc8">{{ laneTitle }}</h2><sc-for list="{{ lane }}" as="t" hint-placeholder-count="5">
 <div style="display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid #1f261c">
 <button onClick="{{ t.next }}" aria-label="{{ t.nextLabel }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; flex: none; width: 48px; height: 48px; display: grid; place-items: center"><span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{ t.ring }}; background: {{ t.fill }}"></span></button>
@@ -123,6 +123,11 @@ input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;wi
 <div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; line-height: 18px; color: #c5bf9c">Markierung</p><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ draftFlags }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div></div>
 <button type="submit" style="border: 0; border-radius: 10px; background: #97acc8; color: #070906; font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; cursor: pointer">Hinzufügen</button></form></section>
 </sc-if>
+<sc-if value="{{ isPick }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ close }}" aria-label="Schließen" style="position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, 0.62); cursor: pointer"></button>
+<section aria-label="Seiten anzeigen" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 800px; overflow-y: auto; padding: 18px 16px 34px; background: #141b13; border-top: 1px solid #4c4f3f; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; gap: 16px"><header style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 600">Seiten anzeigen</h2><button onClick="{{ close }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; padding-left: 16px; color: #97acc8">Fertig</button></header>
+<div><sc-for list="{{ picks }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.toggle }}" aria-pressed="{{ p.on }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 14px; text-align: left; font-size: 17px; border-bottom: 1px solid #2f3428"><span style="flex: none; box-sizing: border-box; width: 24px; height: 24px; border-radius: 7px; border: 2px solid {{ p.line }}; background: {{ p.bg }}; display: grid; place-items: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ p.tick }}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span style="flex: 1; min-width: 0">{{ p.label }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: #a19c80">{{ p.n }}</span></button></sc-for></div></section>
+</sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","default":"heute","options":["heute","todos","neu","detail","wiki","seite","quelltext","journal"]},"$preview":{"width":390,"height":844}}'>
@@ -163,7 +168,7 @@ class Component extends DCLogic {
     super(props);
     const s = (props && props.start) || 'heute';
     this.state = {
-      pages: PAGES, prev: null, toast: '', lane: 'open', filter: '', q: '', note: '', step: '',
+      pages: PAGES, prev: null, toast: '', lane: 'open', filter: [], isPick: false, q: '', note: '', step: '',
       tab: { neu: 'heute', detail: 'heute', seite: 'wiki', quelltext: 'wiki' }[s] || s,
       page: s === 'seite' || s === 'quelltext' ? 'Umzug' : '', raw: s === 'quelltext',
       sel: s === 'detail' ? { page: 'Umzug', i: 3 } : null, isNew: s === 'neu',
@@ -218,7 +223,7 @@ class Component extends DCLogic {
     const open = all.filter((t) => t.c !== 'x').sort((a, b) => rank(a) - rank(b)), done = all.filter((t) => t.c === 'x');
     const due = open.filter((t) => t.date && num(t.date) <= num(TODAY)), names = Object.keys(S.pages);
     const LANES = { open: ['Offen', (t) => t.c === ' ' && !t.who], doing: ['In Arbeit', (t) => t.c !== ' ' && t.c !== 'x' && !t.who], wait: ['Wartet', (t) => t.who && t.c !== 'x'], done: ['Erledigt', (t) => t.c === 'x'] };
-    const shown = [...open, ...done].filter((t) => !S.filter || t.page === S.filter);
+    const shown = [...open, ...done].filter((t) => !S.filter.length || S.filter.includes(t.page));
     const lane = shown.filter(LANES[S.lane][1]).map((t) => this.row(t));
     const q = S.q.trim().toLowerCase(), hits = [];
     if (q) for (const p of names) S.pages[p].split('\n').forEach((line, i) => {
@@ -252,11 +257,17 @@ class Component extends DCLogic {
     return {
       isHeute: S.tab === 'heute', isTodos: S.tab === 'todos', isWiki: S.tab === 'wiki' && !S.page, isSeite: S.tab === 'wiki' && !!S.page, isJournal: S.tab === 'journal',
       nav, sel, isDetail: !!t, isNew: S.isNew, toast: S.toast, undo: () => this.setState((s) => ({ pages: s.prev || s.pages, prev: null, toast: '', sel: null })),
-      close: set({ sel: null, isNew: false }), openNew: set({ isNew: true, sel: null, toast: '', dPage: S.page || S.dPage }),
+      close: set({ sel: null, isNew: false, isPick: false }), openNew: set({ isNew: true, sel: null, toast: '', dPage: S.page || S.dPage }),
       nLate: due.filter((x) => x.date !== TODAY).length, nOpen: open.length, today: due.map((x) => this.row(x)), noToday: !due.length, done: done.map((x) => this.row(x)),
       lanes: Object.keys(LANES).map((k) => ({ ...chip(LANES[k][0], S.lane === k, set({ lane: k })), n: shown.filter(LANES[k][1]).length })),
       laneTitle: LANES[S.lane][0], lane, laneEmpty: !lane.length,
-      filter: S.filter, setFilter: field('filter'), filters: [{ name: '', label: 'Alle Seiten' }, ...names.map((name) => ({ name, label: name }))],
+      isPick: S.isPick, openPick: set({ isPick: true, toast: '' }), filterLabel: S.filter.length ? S.filter.join(', ') : 'Alle Seiten',
+      picks: ['', ...names].map((n) => {
+        const on = n ? S.filter.includes(n) : !S.filter.length;
+        // nothing ticked = all pages; ticking every page is the same, so it falls back to that
+        const next = !n ? [] : names.filter((x) => (x === n ? !on : S.filter.includes(x)));
+        return { label: n || 'Alle Seiten', on, n: open.filter((x) => !n || x.page === n).length, line: on ? '#97acc8' : '#a19c80', bg: on ? '#97acc8' : 'transparent', tick: on ? '#070906' : 'transparent', toggle: set({ filter: next.length === names.length ? [] : next }) };
+      }),
       q: S.q, setQ: field('q'), searching: !!q, notSearching: !q, hits, noHits: !hits.length,
       pageTiles: names.map((n, i) => { const o = open.filter((x) => x.page === n), l = o.filter((x) => x.date && num(x.date) < num(TODAY)).length; return { name: n, n: o.length, span: i % 3 === 0 ? 2 : 1, info: l ? l + ' überfällig' : 'offen', open: set({ page: n, raw: false }) }; }),
       page: S.page, back: set({ page: '', raw: false }), raw: S.raw, reading: !S.raw, rawLabel: S.raw ? 'Lesen' : 'Bearbeiten', toggleRaw: set({ raw: !S.raw }), rawText: S.pages[S.page] || '', setRaw: (e) => this.commit(S.page, e.target.value.split('\n')), sections,
