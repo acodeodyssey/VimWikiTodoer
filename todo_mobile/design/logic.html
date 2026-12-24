@@ -1,0 +1,143 @@
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","default":"heute","options":["heute","todos","neu","detail","wiki","seite","quelltext","journal"]},"$preview":{"width":390,"height":844}}'>
+// The wiki pages are plain vimwiki text; todos are read from it and written back into it, as in todo_web/model.py.
+const TODAY = '24.12.';
+const PAGES = {
+  'Umzug': '= Umzug =\n== Todos ==\n- [ ] ! Nachsendeauftrag stellen @22.12.\n- [o] * Küche ausmessen @24.12.\n    - [x] Wände\n    - [ ] Fenster\n    - [ ] Steckdosen einzeichnen\n- [ ] Kartons bestellen @28.12.\n- [ ] -> Jonas: Transporter reservieren @29.12.\n== Ideen ==\nAlte Regale im Keller weiterverwenden\n== Notizen ==\n=== 23.12.2026 ===\nSchlüsselübergabe am 4. Januar um 10 Uhr',
+  'Masterarbeit': '= Masterarbeit =\n== Todos ==\n- [ ] * Kapitel 3 gegenlesen @24.12.\n- [o] Abbildungen neu zeichnen\n- [ ] Literatur nachtragen @23.12.\n- [ ] Gliederung an Betreuung schicken @04.01.\n== Notizen ==\n=== 21.12.2026 ===\nEinleitung kürzen, Beispiel nach vorn ziehen',
+  'Garten': '= Garten =\n== Todos ==\n- [ ] Obstbaum schneiden\n- [x] Vogelfutter kaufen ✓24.12.2026 09:12\n== Ideen ==\nHochbeet an die Südseite',
+  'Quick Notes': '= Quick Notes =\n== Todos ==\n- [ ] Fahrradlicht reparieren @24.12.\n- [ ] Geschenk für Mara einpacken @24.12.'
+};
+const RE = /^(\s*)- \[(.)\] (.*)$/;
+const num = (d) => { const n = +d.slice(3, 5) * 100 + +d.slice(0, 2); return n < 600 ? n + 1200 : n; };
+const day = (d) => ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(num(d) > 1231 ? 2027 : 2026, +d.slice(3, 5) - 1, +d.slice(0, 2)).getDay()] + ' ' + d;
+function parse(line) {
+  const m = RE.exec(line);
+  if (!m) return null;
+  const t = { indent: m[1], c: m[2], star: false, urgent: false, who: '', date: '', stamp: '' };
+  let r = m[3], k;
+  while ((k = /^(\*|!|-> [^:]+:)\s+/.exec(r))) {
+    if (k[1] === '*') t.star = true; else if (k[1] === '!') t.urgent = true; else t.who = k[1].slice(3, -1);
+    r = r.slice(k[0].length);
+  }
+  r = r.replace(/\s*✓\S+( \d\d:\d\d)?/, (x) => { t.stamp = x.trim(); return ''; });
+  r = r.replace(/\s*@(\d\d\.\d\d\.)/, (x, d) => { t.date = d; return ''; });
+  t.text = r;
+  return t;
+}
+const build = (t) => t.indent + '- [' + t.c + '] ' + (t.star ? '* ' : '') + (t.urgent ? '! ' : '') + (t.who ? '-> ' + t.who + ': ' : '') + t.text + (t.date ? ' @' + t.date : '') + (t.stamp ? ' ' + t.stamp : '');
+const stamp = () => { const n = new Date(), p = (x) => String(x).padStart(2, '0'); return '✓24.12.2026 ' + p(n.getHours()) + ':' + p(n.getMinutes()); };
+const chip = (label, on, pick) => ({ label, on, pick, line: on ? '#97acc8' : '#4c4f3f', bg: on ? '#97acc8' : 'transparent', ink: on ? '#070906' : '#f5ecc2' });
+const DATES = [['ohne', ''], ['heute', '24.12.'], ['morgen', '25.12.'], ['Mo 28.12.', '28.12.']];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const s = (props && props.start) || 'heute';
+    this.state = {
+      pages: PAGES, prev: null, toast: '', lane: 'open', filter: '', q: '', note: '', step: '',
+      tab: { neu: 'heute', detail: 'heute', seite: 'wiki', quelltext: 'wiki' }[s] || s,
+      page: s === 'seite' || s === 'quelltext' ? 'Umzug' : '', raw: s === 'quelltext',
+      sel: s === 'detail' ? { page: 'Umzug', i: 3 } : null, isNew: s === 'neu',
+      draft: s === 'neu' ? 'Werkzeug zurückgeben' : '', dPage: 'Umzug', dDate: '28.12.', dStar: s === 'neu', dUrgent: false,
+      diary: [['Do 24.12.', ['09:40 Küche ist 3,10 m breit, die Zeile passt also.']]]
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  commit(page, lines, toast, more) {
+    this.setState((s) => ({ pages: { ...s.pages, [page]: lines.join('\n') }, prev: toast ? s.pages : s.prev, toast: toast || s.toast, ...more }));
+    if (toast) { clearTimeout(this.timer); this.timer = setTimeout(() => this.setState({ toast: '' }), 6000); }
+  }
+  change(t, changes, toast) {
+    const lines = this.state.pages[t.page].split('\n');
+    const { page, i, steps, ...raw } = t;
+    const next = { ...raw, ...changes };
+    if ('c' in changes) next.stamp = changes.c === 'x' && !next.indent ? stamp() : '';
+    lines[i] = build(next);
+    this.commit(page, lines, toast);
+  }
+  read() {
+    const all = [];
+    for (const page of Object.keys(this.state.pages)) {
+      let last = null;
+      this.state.pages[page].split('\n').forEach((line, i) => {
+        const t = parse(line);
+        if (!t) return;
+        const item = { ...t, page, i, steps: [] };
+        if (t.indent && last) last.steps.push(item); else { all.push(item); last = item; }
+      });
+    }
+    return all;
+  }
+  row(t, here) {
+    const done = t.c === 'x', late = t.date && !done && num(t.date) < num(TODAY), next = { ' ': 'o', o: 'x', x: ' ' }[t.c] || 'x';
+    const ring = done ? '#86b480' : t.c === ' ' ? '#a19c80' : '#97acc8';
+    return {
+      text: t.text, marks: (t.star ? '* ' : '') + (t.urgent ? '! ' : ''), ring,
+      fill: done ? ring : t.c === ' ' ? 'transparent' : 'linear-gradient(90deg, ' + ring + ' 50%, transparent 50%)',
+      ink: done ? '#a19c80' : '#f5ecc2', deco: done ? 'line-through' : 'none',
+      dateLabel: done ? t.stamp.split(' ')[1] || '' : t.date === TODAY ? 'heute' : t.date ? day(t.date) : '', dateInk: late ? '#e07f7d' : '#a19c80',
+      where: (here ? '' : t.page) + (t.who ? (here ? '' : ' ') + '→ ' + t.who : ''),
+      stepLabel: t.steps.length ? t.steps.filter((s) => s.c === 'x').length + '/' + t.steps.length + ' Schritte' : '',
+      nextLabel: t.text + ': ' + { o: 'beginnen', x: 'abhaken', ' ': 'wieder öffnen' }[next],
+      next: () => this.change(t, { c: next }, { o: 'In Arbeit', x: 'Erledigt', ' ': 'Wieder offen' }[next]),
+      open: () => this.setState({ sel: { page: t.page, i: t.i }, step: '', toast: '' })
+    };
+  }
+  renderVals() {
+    const S = this.state, set = (x) => () => this.setState(x), field = (k) => (e) => this.setState({ [k]: e.target.value });
+    const all = this.read(), rank = (t) => (t.urgent ? 0 : 2) + (t.star ? 0 : 1) + (t.date ? num(t.date) : 1400) * 10;
+    const open = all.filter((t) => t.c !== 'x').sort((a, b) => rank(a) - rank(b)), done = all.filter((t) => t.c === 'x');
+    const due = open.filter((t) => t.date && num(t.date) <= num(TODAY)), names = Object.keys(S.pages);
+    const LANES = { open: ['Offen', (t) => t.c === ' ' && !t.who], doing: ['In Arbeit', (t) => t.c !== ' ' && t.c !== 'x' && !t.who], wait: ['Wartet', (t) => t.who && t.c !== 'x'], done: ['Erledigt', (t) => t.c === 'x'] };
+    const shown = [...open, ...done].filter((t) => !S.filter || t.page === S.filter);
+    const lane = shown.filter(LANES[S.lane][1]).map((t) => this.row(t));
+    const q = S.q.trim().toLowerCase(), hits = [];
+    if (q) for (const p of names) S.pages[p].split('\n').forEach((line, i) => {
+      if (line.trim() && (line.toLowerCase().includes(q) || (!i && p.toLowerCase().includes(q)))) hits.push({ page: p, line: line.trim(), open: set({ page: p, raw: false }) });
+    });
+    const sections = [];
+    if (S.page) S.pages[S.page].split('\n').forEach((line, i) => {
+      const h = /^(=+) (.*?) =+\s*$/.exec(line);
+      if (h && h[1].length === 1) return;
+      if (h && h[1].length === 2) return void sections.push({ title: h[2], todos: [], lines: [] });
+      if (!sections.length) { if (!line.trim()) return; sections.push({ title: 'Seite', todos: [], lines: [] }); }
+      const sec = sections[sections.length - 1], t = all.find((x) => x.page === S.page && x.i === i);
+      if (t) sec.todos.push(this.row(t, true));
+      else if (!parse(line) && line.trim()) sec.lines.push({ text: h ? h[2] : line, weight: h ? 600 : 400, ink: h ? '#c5bf9c' : '#f5ecc2' });
+    });
+    const t = S.sel && all.find((x) => x.page === S.sel.page && x.i === S.sel.i);
+    const sel = t ? {
+      page: t.page, text: t.text, setText: (e) => this.change(t, { text: e.target.value }),
+      states: [['Offen', ' '], ['In Arbeit', 'o'], ['Erledigt', 'x']].map(([l, c]) => chip(l, t.c === c, () => this.change(t, { c }))),
+      dates: (t.date && !DATES.some((d) => d[1] === t.date) ? [[day(t.date), t.date], ...DATES] : DATES).map(([l, d]) => chip(l, t.date === d, () => this.change(t, { date: d }))),
+      flags: [chip('* wichtig', t.star, () => this.change(t, { star: !t.star })), chip('! dringend', t.urgent, () => this.change(t, { urgent: !t.urgent }))],
+      steps: t.steps.map((s) => { const x = s.c === 'x'; return { text: s.text, done: x, ink: x ? '#a19c80' : '#f5ecc2', deco: x ? 'line-through' : 'none', ring: x ? '#86b480' : '#a19c80', fill: x ? '#86b480' : 'transparent', toggle: () => this.change(s, { c: x ? ' ' : 'x' }) }; }),
+      remove: () => { const l = S.pages[t.page].split('\n'); l.splice(t.i, 1 + t.steps.length); this.commit(t.page, l, 'Gelöscht', { sel: null }); }
+    } : { page: '', text: '', states: [], dates: [], flags: [], steps: [] };
+    const draftLine = build({ indent: '', c: ' ', star: S.dStar, urgent: S.dUrgent, who: '', text: S.draft.trim() || '…', date: S.dDate, stamp: '' });
+    const nav = {};
+    for (const k of ['heute', 'todos', 'wiki', 'journal']) nav[k] = { go: set({ tab: k, page: '', raw: false, q: '' }), cur: S.tab === k ? 'page' : 'false', ink: S.tab === k ? '#97acc8' : '#a19c80' };
+    const notes = names.flatMap((p) => { const out = []; let cur = null; for (const l of S.pages[p].split('\n')) { const h = /^=== (\d\d\.\d\d\.)\d{4} ===/.exec(l); if (h) out.push(cur = { n: num(h[1]), day: day(h[1]) + ' · ' + p, lines: [] }); else if (/^=/.test(l)) cur = null; else if (cur && l.trim()) cur.lines.push(l); } return out; });
+    return {
+      isHeute: S.tab === 'heute', isTodos: S.tab === 'todos', isWiki: S.tab === 'wiki' && !S.page, isSeite: S.tab === 'wiki' && !!S.page, isJournal: S.tab === 'journal',
+      nav, sel, isDetail: !!t, isNew: S.isNew, toast: S.toast, undo: () => this.setState((s) => ({ pages: s.prev || s.pages, prev: null, toast: '', sel: null })),
+      close: set({ sel: null, isNew: false }), openNew: set({ isNew: true, sel: null, toast: '', dPage: S.page || S.dPage }),
+      nLate: due.filter((x) => x.date !== TODAY).length, nOpen: open.length, today: due.map((x) => this.row(x)), noToday: !due.length, done: done.map((x) => this.row(x)),
+      lanes: Object.keys(LANES).map((k) => ({ ...chip(LANES[k][0], S.lane === k, set({ lane: k })), n: shown.filter(LANES[k][1]).length })),
+      laneTitle: LANES[S.lane][0], lane, laneEmpty: !lane.length,
+      filters: ['', ...names].map((n) => chip(n || 'Alle', S.filter === n, set({ filter: n }))),
+      q: S.q, setQ: field('q'), searching: !!q, notSearching: !q, hits, noHits: !hits.length,
+      pageTiles: names.map((n, i) => { const o = open.filter((x) => x.page === n), l = o.filter((x) => x.date && num(x.date) < num(TODAY)).length; return { name: n, n: o.length, span: i % 3 === 0 ? 2 : 1, info: l ? l + ' überfällig' : 'offen', open: set({ page: n, raw: false }) }; }),
+      page: S.page, back: set({ page: '', raw: false }), raw: S.raw, reading: !S.raw, rawLabel: S.raw ? 'Lesen' : 'Bearbeiten', toggleRaw: set({ raw: !S.raw }), rawText: S.pages[S.page] || '', setRaw: (e) => this.commit(S.page, e.target.value.split('\n')), sections,
+      note: S.note, setNote: field('note'), days: [...S.diary.map(([d, lines]) => ({ n: 9999, day: d, lines })), ...notes].sort((a, b) => b.n - a.n),
+      saveNote: (e) => { e.preventDefault(); const x = S.note.trim(); if (x) this.setState({ note: '', diary: [[S.diary[0][0], [...S.diary[0][1], stamp().split(' ')[1] + ' ' + x]]] }); },
+      step: S.step, setStep: field('step'),
+      addStep: (e) => { e.preventDefault(); if (!t || !S.step.trim()) return; const l = S.pages[t.page].split('\n'); l.splice(t.i + 1 + t.steps.length, 0, '    - [ ] ' + S.step.trim()); this.commit(t.page, l, '', { step: '' }); },
+      draft: S.draft, setDraft: field('draft'), preview: draftLine,
+      draftPages: names.map((n) => chip(n, S.dPage === n, set({ dPage: n }))), draftDates: DATES.map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
+      draftFlags: [chip('* wichtig', S.dStar, set({ dStar: !S.dStar })), chip('! dringend', S.dUrgent, set({ dUrgent: !S.dUrgent }))],
+      addTodo: (e) => { e.preventDefault(); if (!S.draft.trim()) return; const l = S.pages[S.dPage].split('\n'); let at = l.indexOf('== Todos =='); if (at < 0) { l.push('== Todos =='); at = l.length - 1; } l.splice(at + 1, 0, draftLine); this.commit(S.dPage, l, 'Zu ' + S.dPage + ' hinzugefügt', { isNew: false, draft: '', dStar: false, dUrgent: false }); }
+    };
+  }
+}
+</script>

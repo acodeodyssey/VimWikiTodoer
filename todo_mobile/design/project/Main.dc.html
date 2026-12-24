@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Heute</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #070906; color: #f5ecc2; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 22px">
+<main style="flex: 1; min-height: 0; overflow-y: auto; padding: 58px 16px 28px; display: flex; flex-direction: column; gap: 22px">
+<sc-if value="{{ isHeute }}" hint-placeholder-val="{{ true }}">
+<header><p style="margin: 0 0 2px; font-size: 15px; color: #a19c80">Donnerstag, 24. Dezember</p><h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em">Heute</h1></header>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 10px">
+<section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; grid-column: span 2; padding: 18px 14px 12px"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #c5bf9c">Nächster Termin</h2><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 26px; line-height: 32px; color: #97acc8">14:00</p><p style="margin: 0; font-size: 15px; line-height: 20px">Kaffee mit Mara</p></section>
+<section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; padding: 18px 0 12px; text-align: center"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #e07f7d">Spät</h2><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 32px; line-height: 52px; color: #e07f7d">{{ nLate }}</p></section>
+<section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; padding: 18px 0 12px; text-align: center"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #c5bf9c">Offen</h2><p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 32px; line-height: 52px">{{ nOpen }}</p></section>
+<section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; grid-column: span 4; padding: 12px 0 0; overflow: visible"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #97acc8">Zu tun</h2><sc-for list="{{ today }}" as="t" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid #1f261c">
+<button onClick="{{ t.next }}" aria-label="{{ t.nextLabel }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; flex: none; width: 48px; height: 48px; display: grid; place-items: center"><span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{ t.ring }}; background: {{ t.fill }}"></span></button>
+<button onClick="{{ t.open }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; flex: 1; min-width: 0; min-height: 52px; padding: 7px 12px 7px 0; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<span style="font-size: 16px; line-height: 21px; color: {{ t.ink }}; text-decoration: {{ t.deco }}"><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #ce6261">{{ t.marks }}</span>{{ t.text }}</span>
+<span style="display: flex; gap: 10px; font-size: 13px; line-height: 17px; color: #a19c80"><span style="color: {{ t.dateInk }}">{{ t.dateLabel }}</span><span>{{ t.where }}</span><span>{{ t.stepLabel }}</span></span>
+</button>
+</div>
+</sc-for><sc-if value="{{ noToday }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 10px 14px 18px; color: #a19c80">Für heute ist nichts mehr offen.</p>
+</sc-if></section>
+<section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; grid-column: span 4; padding: 12px 0 0"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #86b480">Erledigt</h2><sc-for list="{{ done }}" as="t" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid #1f261c">
+<button onClick="{{ t.next }}" aria-label="{{ t.nextLabel }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; flex: none; width: 48px; height: 48px; display: grid; place-items: center"><span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{ t.ring }}; background: {{ t.fill }}"></span></button>
+<button onClick="{{ t.open }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; flex: 1; min-width: 0; min-height: 52px; padding: 7px 12px 7px 0; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<span style="font-size: 16px; line-height: 21px; color: {{ t.ink }}; text-decoration: {{ t.deco }}"><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #ce6261">{{ t.marks }}</span>{{ t.text }}</span>
+<span style="display: flex; gap: 10px; font-size: 13px; line-height: 17px; color: #a19c80"><span style="color: {{ t.dateInk }}">{{ t.dateLabel }}</span><span>{{ t.where }}</span><span>{{ t.stepLabel }}</span></span>
+</button>
+</div>
+</sc-for></section>
+</div>
+</sc-if>
+<sc-if value="{{ isTodos }}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em">Todos</h1>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ lanes }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 14px; line-height: 18px; min-height: 60px; padding: 4px 2px; border-radius: 12px; cursor: pointer"><span style="display: block; font-family: 'IBM Plex Mono', monospace; font-size: 20px; line-height: 26px">{{ c.n }}</span>{{ c.label }}</button></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ filters }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div>
+<section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; padding: 12px 0 0"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #97acc8">{{ laneTitle }}</h2><sc-for list="{{ lane }}" as="t" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid #1f261c">
+<button onClick="{{ t.next }}" aria-label="{{ t.nextLabel }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; flex: none; width: 48px; height: 48px; display: grid; place-items: center"><span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{ t.ring }}; background: {{ t.fill }}"></span></button>
+<button onClick="{{ t.open }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; flex: 1; min-width: 0; min-height: 52px; padding: 7px 12px 7px 0; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<span style="font-size: 16px; line-height: 21px; color: {{ t.ink }}; text-decoration: {{ t.deco }}"><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #ce6261">{{ t.marks }}</span>{{ t.text }}</span>
+<span style="display: flex; gap: 10px; font-size: 13px; line-height: 17px; color: #a19c80"><span style="color: {{ t.dateInk }}">{{ t.dateLabel }}</span><span>{{ t.where }}</span><span>{{ t.stepLabel }}</span></span>
+</button>
+</div>
+</sc-for><sc-if value="{{ laneEmpty }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 10px 14px 18px; color: #a19c80">Hier liegt gerade nichts.</p>
+</sc-if></section>
+</sc-if>
+<sc-if value="{{ isWiki }}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em">Wiki</h1>
+<div><label for="q" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Alle Seiten durchsuchen</label><input id="q" type="search" value="{{ q }}" onChange="{{ setQ }}" placeholder="Wort oder Seitenname" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px;"></div>
+<sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}">
+<section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; padding: 12px 0 4px"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #97acc8">Treffer</h2><sc-for list="{{ hits }}" as="h" hint-placeholder-count="3"><button onClick="{{ h.open }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; display: block; width: 100%; min-height: 52px; padding: 8px 14px; text-align: left"><span style="display: block; font-size: 13px; color: #97acc8">{{ h.page }}</span><span style="display: block; font-size: 15px; line-height: 20px; overflow-wrap: anywhere">{{ h.line }}</span></button></sc-for><sc-if value="{{ noHits }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 10px 14px 14px; color: #a19c80">Nichts gefunden.</p></sc-if></section>
+</sc-if>
+<sc-if value="{{ notSearching }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><sc-for list="{{ pageTiles }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.open }}" style="grid-column: span {{ p.span }}; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; color: inherit; font: inherit; text-align: left; padding: 14px; min-height: 116px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; cursor: pointer"><span style="font-size: 18px; line-height: 23px; font-weight: 600">{{ p.name }}</span><span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%"><span style="font-size: 14px; color: #a19c80">{{ p.info }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: #97acc8">{{ p.n }}</span></span></button></sc-for></div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ isSeite }}" hint-placeholder-val="{{ false }}">
+<header style="display: flex; justify-content: space-between; gap: 8px; margin: -6px 0 -8px"><button onClick="{{ back }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; padding-right: 12px; color: #97acc8">‹ Wiki</button><button onClick="{{ toggleRaw }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; padding-left: 12px; color: #97acc8">{{ rawLabel }}</button></header>
+<h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em">{{ page }}</h1>
+<sc-if value="{{ raw }}" hint-placeholder-val="{{ false }}">
+<div><label for="raw" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Vimwiki-Text</label><textarea id="raw" value="{{ rawText }}" onChange="{{ setRaw }}" spellcheck="false" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 16px; line-height: 23px; height: 470px; resize: none"></textarea></div>
+</sc-if>
+<sc-if value="{{ reading }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ sections }}" as="s" hint-placeholder-count="3"><section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; padding: 14px 0 4px"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #97acc8">{{ s.title }}</h2><sc-for list="{{ s.todos }}" as="t" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid #1f261c">
+<button onClick="{{ t.next }}" aria-label="{{ t.nextLabel }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; flex: none; width: 48px; height: 48px; display: grid; place-items: center"><span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{ t.ring }}; background: {{ t.fill }}"></span></button>
+<button onClick="{{ t.open }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; flex: 1; min-width: 0; min-height: 52px; padding: 7px 12px 7px 0; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<span style="font-size: 16px; line-height: 21px; color: {{ t.ink }}; text-decoration: {{ t.deco }}"><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #ce6261">{{ t.marks }}</span>{{ t.text }}</span>
+<span style="display: flex; gap: 10px; font-size: 13px; line-height: 17px; color: #a19c80"><span style="color: {{ t.dateInk }}">{{ t.dateLabel }}</span><span>{{ t.where }}</span><span>{{ t.stepLabel }}</span></span>
+</button>
+</div>
+</sc-for><sc-for list="{{ s.lines }}" as="l" hint-placeholder-count="2"><p style="margin: 0; padding: 6px 14px; font-size: 16px; line-height: 23px; font-weight: {{ l.weight }}; color: {{ l.ink }}">{{ l.text }}</p></sc-for></section></sc-for>
+</sc-if>
+</sc-if>
+<sc-if value="{{ isJournal }}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em">Journal</h1>
+<form onSubmit="{{ saveNote }}" style="display: flex; flex-direction: column; gap: 8px"><label for="note" style="font-size: 14px; color: #c5bf9c">Tagesnotiz</label><div style="display: flex; gap: 8px"><input id="note" value="{{ note }}" onChange="{{ setNote }}" placeholder="Was ist dir aufgefallen?" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; flex: 1; min-width: 0"><button type="submit" style="border: 0; border-radius: 10px; background: #97acc8; color: #070906; font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; cursor: pointer">Notieren</button></div></form>
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="3"><section style="position: relative; border: 1px solid #4c4f3f; border-radius: 14px; background: #0f130d; padding: 14px 0 8px"><h2 style="position: absolute; top: -10px; left: 12px; margin: 0; padding: 0 6px; background: #070906; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; font-weight: 500; color: #97acc8">{{ d.day }}</h2><sc-for list="{{ d.lines }}" as="l" hint-placeholder-count="2"><p style="margin: 0; padding: 5px 14px; font-size: 16px; line-height: 23px">{{ l }}</p></sc-for></section></sc-for>
+</sc-if>
+</main>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 98px; display: flex; justify-content: space-between; align-items: center; padding: 2px 14px; border-radius: 12px; background: #2f3428"><span>{{ toast }}</span><button onClick="{{ undo }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; padding-left: 16px; font-weight: 600; color: #b9cbe3">Rückgängig</button></div>
+</sc-if>
+<nav aria-label="Bereiche" style="flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 6px 8px 26px; background: #0f130d; border-top: 1px solid #2f3428">
+<button onClick="{{ nav.heute.go }}" aria-current="{{ nav.heute.cur }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; height: 56px; color: {{ nav.heute.ink }}; font-size: 13px; line-height: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>Heute</button><button onClick="{{ nav.todos.go }}" aria-current="{{ nav.todos.cur }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; height: 56px; color: {{ nav.todos.ink }}; font-size: 13px; line-height: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/></svg>Todos</button>
+<button onClick="{{ openNew }}" aria-label="Neues Todo" style="justify-self: center; width: 52px; height: 52px; border: 0; border-radius: 16px; background: #97acc8; color: #070906; display: grid; place-items: center; cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<button onClick="{{ nav.wiki.go }}" aria-current="{{ nav.wiki.cur }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; height: 56px; color: {{ nav.wiki.ink }}; font-size: 13px; line-height: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg>Wiki</button><button onClick="{{ nav.journal.go }}" aria-current="{{ nav.journal.cur }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; height: 56px; color: {{ nav.journal.ink }}; font-size: 13px; line-height: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20l1-4L16 6l3 3L9 19zM14 8l3 3"/></svg>Journal</button>
+</nav>
+<sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ close }}" aria-label="Schließen" style="position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, 0.62); cursor: pointer"></button>
+<section aria-label="Todo" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 760px; overflow-y: auto; padding: 18px 16px 34px; background: #141b13; border-top: 1px solid #4c4f3f; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; gap: 16px"><header style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 600">Todo</h2><button onClick="{{ close }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; padding-left: 16px; color: #97acc8">Fertig</button></header>
+<div><label for="edit" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">{{ sel.page }}</label><input id="edit" value="{{ sel.text }}" onChange="{{ sel.setText }}" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; font-size: 18px"></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; line-height: 18px; color: #c5bf9c">Stand</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ sel.states }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; line-height: 18px; color: #c5bf9c">Datum</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ sel.dates }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; line-height: 18px; color: #c5bf9c">Markierung</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ sel.flags }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 14px; color: #c5bf9c">Schritte</p><sc-for list="{{ sel.steps }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.toggle }}" aria-pressed="{{ s.done }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 12px; text-align: left; color: {{ s.ink }}; text-decoration: {{ s.deco }}"><span style="flex: none; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2px solid {{ s.ring }}; background: {{ s.fill }}"></span>{{ s.text }}</button></sc-for>
+<form onSubmit="{{ addStep }}" style="display: flex; gap: 8px"><input id="step" aria-label="Neuer Schritt" value="{{ step }}" onChange="{{ setStep }}" placeholder="Schritt hinzufügen" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; flex: 1; min-width: 0"><button type="submit" style="border: 0; border-radius: 10px; background: #97acc8; color: #070906; font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; cursor: pointer">Anfügen</button></form></div>
+<button onClick="{{ sel.remove }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; align-self: flex-start; min-height: 44px; color: #e07f7d">Todo löschen</button></section>
+</sc-if>
+<sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ close }}" aria-label="Schließen" style="position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, 0.62); cursor: pointer"></button>
+<section aria-label="Neues Todo" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 760px; overflow-y: auto; padding: 18px 16px 34px; background: #141b13; border-top: 1px solid #4c4f3f; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; gap: 16px"><header style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 600">Neues Todo</h2><button onClick="{{ close }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; padding-left: 16px; color: #97acc8">Fertig</button></header>
+<form onSubmit="{{ addTodo }}" style="display: flex; flex-direction: column; gap: 16px"><div><label for="new" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Was ist zu tun?</label><input id="new" value="{{ draft }}" onChange="{{ setDraft }}" placeholder="Zum Beispiel: Kisten bestellen" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; font-size: 18px"></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; line-height: 18px; color: #c5bf9c">Seite</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ draftPages }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; line-height: 18px; color: #c5bf9c">Datum</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ draftDates }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; line-height: 18px; color: #c5bf9c">Markierung</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ draftFlags }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div></div>
+<div style="border-radius: 10px; background: #070906; padding: 12px"><p style="margin: 0 0 4px; font-size: 13px; color: #a19c80">So steht es im Wiki</p><code style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; line-height: 20px; overflow-wrap: anywhere">{{ preview }}</code></div>
+<button type="submit" style="border: 0; border-radius: 10px; background: #97acc8; color: #070906; font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; cursor: pointer">Hinzufügen</button></form></section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","default":"heute","options":["heute","todos","neu","detail","wiki","seite","quelltext","journal"]},"$preview":{"width":390,"height":844}}'>
+// The wiki pages are plain vimwiki text; todos are read from it and written back into it, as in todo_web/model.py.
+const TODAY = '24.12.';
+const PAGES = {
+  'Umzug': '= Umzug =\n== Todos ==\n- [ ] ! Nachsendeauftrag stellen @22.12.\n- [o] * Küche ausmessen @24.12.\n    - [x] Wände\n    - [ ] Fenster\n    - [ ] Steckdosen einzeichnen\n- [ ] Kartons bestellen @28.12.\n- [ ] -> Jonas: Transporter reservieren @29.12.\n== Ideen ==\nAlte Regale im Keller weiterverwenden\n== Notizen ==\n=== 23.12.2026 ===\nSchlüsselübergabe am 4. Januar um 10 Uhr',
+  'Masterarbeit': '= Masterarbeit =\n== Todos ==\n- [ ] * Kapitel 3 gegenlesen @24.12.\n- [o] Abbildungen neu zeichnen\n- [ ] Literatur nachtragen @23.12.\n- [ ] Gliederung an Betreuung schicken @04.01.\n== Notizen ==\n=== 21.12.2026 ===\nEinleitung kürzen, Beispiel nach vorn ziehen',
+  'Garten': '= Garten =\n== Todos ==\n- [ ] Obstbaum schneiden\n- [x] Vogelfutter kaufen ✓24.12.2026 09:12\n== Ideen ==\nHochbeet an die Südseite',
+  'Quick Notes': '= Quick Notes =\n== Todos ==\n- [ ] Fahrradlicht reparieren @24.12.\n- [ ] Geschenk für Mara einpacken @24.12.'
+};
+const RE = /^(\s*)- \[(.)\] (.*)$/;
+const num = (d) => { const n = +d.slice(3, 5) * 100 + +d.slice(0, 2); return n < 600 ? n + 1200 : n; };
+const day = (d) => ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(num(d) > 1231 ? 2027 : 2026, +d.slice(3, 5) - 1, +d.slice(0, 2)).getDay()] + ' ' + d;
+function parse(line) {
+  const m = RE.exec(line);
+  if (!m) return null;
+  const t = { indent: m[1], c: m[2], star: false, urgent: false, who: '', date: '', stamp: '' };
+  let r = m[3], k;
+  while ((k = /^(\*|!|-> [^:]+:)\s+/.exec(r))) {
+    if (k[1] === '*') t.star = true; else if (k[1] === '!') t.urgent = true; else t.who = k[1].slice(3, -1);
+    r = r.slice(k[0].length);
+  }
+  r = r.replace(/\s*✓\S+( \d\d:\d\d)?/, (x) => { t.stamp = x.trim(); return ''; });
+  r = r.replace(/\s*@(\d\d\.\d\d\.)/, (x, d) => { t.date = d; return ''; });
+  t.text = r;
+  return t;
+}
+const build = (t) => t.indent + '- [' + t.c + '] ' + (t.star ? '* ' : '') + (t.urgent ? '! ' : '') + (t.who ? '-> ' + t.who + ': ' : '') + t.text + (t.date ? ' @' + t.date : '') + (t.stamp ? ' ' + t.stamp : '');
+const stamp = () => { const n = new Date(), p = (x) => String(x).padStart(2, '0'); return '✓24.12.2026 ' + p(n.getHours()) + ':' + p(n.getMinutes()); };
+const chip = (label, on, pick) => ({ label, on, pick, line: on ? '#97acc8' : '#4c4f3f', bg: on ? '#97acc8' : 'transparent', ink: on ? '#070906' : '#f5ecc2' });
+const DATES = [['ohne', ''], ['heute', '24.12.'], ['morgen', '25.12.'], ['Mo 28.12.', '28.12.']];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const s = (props && props.start) || 'heute';
+    this.state = {
+      pages: PAGES, prev: null, toast: '', lane: 'open', filter: '', q: '', note: '', step: '',
+      tab: { neu: 'heute', detail: 'heute', seite: 'wiki', quelltext: 'wiki' }[s] || s,
+      page: s === 'seite' || s === 'quelltext' ? 'Umzug' : '', raw: s === 'quelltext',
+      sel: s === 'detail' ? { page: 'Umzug', i: 3 } : null, isNew: s === 'neu',
+      draft: s === 'neu' ? 'Werkzeug zurückgeben' : '', dPage: 'Umzug', dDate: '28.12.', dStar: s === 'neu', dUrgent: false,
+      diary: [['Do 24.12.', ['09:40 Küche ist 3,10 m breit, die Zeile passt also.']]]
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  commit(page, lines, toast, more) {
+    this.setState((s) => ({ pages: { ...s.pages, [page]: lines.join('\n') }, prev: toast ? s.pages : s.prev, toast: toast || s.toast, ...more }));
+    if (toast) { clearTimeout(this.timer); this.timer = setTimeout(() => this.setState({ toast: '' }), 6000); }
+  }
+  change(t, changes, toast) {
+    const lines = this.state.pages[t.page].split('\n');
+    const { page, i, steps, ...raw } = t;
+    const next = { ...raw, ...changes };
+    if ('c' in changes) next.stamp = changes.c === 'x' && !next.indent ? stamp() : '';
+    lines[i] = build(next);
+    this.commit(page, lines, toast);
+  }
+  read() {
+    const all = [];
+    for (const page of Object.keys(this.state.pages)) {
+      let last = null;
+      this.state.pages[page].split('\n').forEach((line, i) => {
+        const t = parse(line);
+        if (!t) return;
+        const item = { ...t, page, i, steps: [] };
+        if (t.indent && last) last.steps.push(item); else { all.push(item); last = item; }
+      });
+    }
+    return all;
+  }
+  row(t, here) {
+    const done = t.c === 'x', late = t.date && !done && num(t.date) < num(TODAY), next = { ' ': 'o', o: 'x', x: ' ' }[t.c] || 'x';
+    const ring = done ? '#86b480' : t.c === ' ' ? '#a19c80' : '#97acc8';
+    return {
+      text: t.text, marks: (t.star ? '* ' : '') + (t.urgent ? '! ' : ''), ring,
+      fill: done ? ring : t.c === ' ' ? 'transparent' : 'linear-gradient(90deg, ' + ring + ' 50%, transparent 50%)',
+      ink: done ? '#a19c80' : '#f5ecc2', deco: done ? 'line-through' : 'none',
+      dateLabel: done ? t.stamp.split(' ')[1] || '' : t.date === TODAY ? 'heute' : t.date ? day(t.date) : '', dateInk: late ? '#e07f7d' : '#a19c80',
+      where: (here ? '' : t.page) + (t.who ? (here ? '' : ' ') + '→ ' + t.who : ''),
+      stepLabel: t.steps.length ? t.steps.filter((s) => s.c === 'x').length + '/' + t.steps.length + ' Schritte' : '',
+      nextLabel: t.text + ': ' + { o: 'beginnen', x: 'abhaken', ' ': 'wieder öffnen' }[next],
+      next: () => this.change(t, { c: next }, { o: 'In Arbeit', x: 'Erledigt', ' ': 'Wieder offen' }[next]),
+      open: () => this.setState({ sel: { page: t.page, i: t.i }, step: '', toast: '' })
+    };
+  }
+  renderVals() {
+    const S = this.state, set = (x) => () => this.setState(x), field = (k) => (e) => this.setState({ [k]: e.target.value });
+    const all = this.read(), rank = (t) => (t.urgent ? 0 : 2) + (t.star ? 0 : 1) + (t.date ? num(t.date) : 1400) * 10;
+    const open = all.filter((t) => t.c !== 'x').sort((a, b) => rank(a) - rank(b)), done = all.filter((t) => t.c === 'x');
+    const due = open.filter((t) => t.date && num(t.date) <= num(TODAY)), names = Object.keys(S.pages);
+    const LANES = { open: ['Offen', (t) => t.c === ' ' && !t.who], doing: ['In Arbeit', (t) => t.c !== ' ' && t.c !== 'x' && !t.who], wait: ['Wartet', (t) => t.who && t.c !== 'x'], done: ['Erledigt', (t) => t.c === 'x'] };
+    const shown = [...open, ...done].filter((t) => !S.filter || t.page === S.filter);
+    const lane = shown.filter(LANES[S.lane][1]).map((t) => this.row(t));
+    const q = S.q.trim().toLowerCase(), hits = [];
+    if (q) for (const p of names) S.pages[p].split('\n').forEach((line, i) => {
+      if (line.trim() && (line.toLowerCase().includes(q) || (!i && p.toLowerCase().includes(q)))) hits.push({ page: p, line: line.trim(), open: set({ page: p, raw: false }) });
+    });
+    const sections = [];
+    if (S.page) S.pages[S.page].split('\n').forEach((line, i) => {
+      const h = /^(=+) (.*?) =+\s*$/.exec(line);
+      if (h && h[1].length === 1) return;
+      if (h && h[1].length === 2) return void sections.push({ title: h[2], todos: [], lines: [] });
+      if (!sections.length) { if (!line.trim()) return; sections.push({ title: 'Seite', todos: [], lines: [] }); }
+      const sec = sections[sections.length - 1], t = all.find((x) => x.page === S.page && x.i === i);
+      if (t) sec.todos.push(this.row(t, true));
+      else if (!parse(line) && line.trim()) sec.lines.push({ text: h ? h[2] : line, weight: h ? 600 : 400, ink: h ? '#c5bf9c' : '#f5ecc2' });
+    });
+    const t = S.sel && all.find((x) => x.page === S.sel.page && x.i === S.sel.i);
+    const sel = t ? {
+      page: t.page, text: t.text, setText: (e) => this.change(t, { text: e.target.value }),
+      states: [['Offen', ' '], ['In Arbeit', 'o'], ['Erledigt', 'x']].map(([l, c]) => chip(l, t.c === c, () => this.change(t, { c }))),
+      dates: (t.date && !DATES.some((d) => d[1] === t.date) ? [[day(t.date), t.date], ...DATES] : DATES).map(([l, d]) => chip(l, t.date === d, () => this.change(t, { date: d }))),
+      flags: [chip('* wichtig', t.star, () => this.change(t, { star: !t.star })), chip('! dringend', t.urgent, () => this.change(t, { urgent: !t.urgent }))],
+      steps: t.steps.map((s) => { const x = s.c === 'x'; return { text: s.text, done: x, ink: x ? '#a19c80' : '#f5ecc2', deco: x ? 'line-through' : 'none', ring: x ? '#86b480' : '#a19c80', fill: x ? '#86b480' : 'transparent', toggle: () => this.change(s, { c: x ? ' ' : 'x' }) }; }),
+      remove: () => { const l = S.pages[t.page].split('\n'); l.splice(t.i, 1 + t.steps.length); this.commit(t.page, l, 'Gelöscht', { sel: null }); }
+    } : { page: '', text: '', states: [], dates: [], flags: [], steps: [] };
+    const draftLine = build({ indent: '', c: ' ', star: S.dStar, urgent: S.dUrgent, who: '', text: S.draft.trim() || '…', date: S.dDate, stamp: '' });
+    const nav = {};
+    for (const k of ['heute', 'todos', 'wiki', 'journal']) nav[k] = { go: set({ tab: k, page: '', raw: false, q: '' }), cur: S.tab === k ? 'page' : 'false', ink: S.tab === k ? '#97acc8' : '#a19c80' };
+    const notes = names.flatMap((p) => { const out = []; let cur = null; for (const l of S.pages[p].split('\n')) { const h = /^=== (\d\d\.\d\d\.)\d{4} ===/.exec(l); if (h) out.push(cur = { n: num(h[1]), day: day(h[1]) + ' · ' + p, lines: [] }); else if (/^=/.test(l)) cur = null; else if (cur && l.trim()) cur.lines.push(l); } return out; });
+    return {
+      isHeute: S.tab === 'heute', isTodos: S.tab === 'todos', isWiki: S.tab === 'wiki' && !S.page, isSeite: S.tab === 'wiki' && !!S.page, isJournal: S.tab === 'journal',
+      nav, sel, isDetail: !!t, isNew: S.isNew, toast: S.toast, undo: () => this.setState((s) => ({ pages: s.prev || s.pages, prev: null, toast: '', sel: null })),
+      close: set({ sel: null, isNew: false }), openNew: set({ isNew: true, sel: null, toast: '', dPage: S.page || S.dPage }),
+      nLate: due.filter((x) => x.date !== TODAY).length, nOpen: open.length, today: due.map((x) => this.row(x)), noToday: !due.length, done: done.map((x) => this.row(x)),
+      lanes: Object.keys(LANES).map((k) => ({ ...chip(LANES[k][0], S.lane === k, set({ lane: k })), n: shown.filter(LANES[k][1]).length })),
+      laneTitle: LANES[S.lane][0], lane, laneEmpty: !lane.length,
+      filters: ['', ...names].map((n) => chip(n || 'Alle', S.filter === n, set({ filter: n }))),
+      q: S.q, setQ: field('q'), searching: !!q, notSearching: !q, hits, noHits: !hits.length,
+      pageTiles: names.map((n, i) => { const o = open.filter((x) => x.page === n), l = o.filter((x) => x.date && num(x.date) < num(TODAY)).length; return { name: n, n: o.length, span: i % 3 === 0 ? 2 : 1, info: l ? l + ' überfällig' : 'offen', open: set({ page: n, raw: false }) }; }),
+      page: S.page, back: set({ page: '', raw: false }), raw: S.raw, reading: !S.raw, rawLabel: S.raw ? 'Lesen' : 'Bearbeiten', toggleRaw: set({ raw: !S.raw }), rawText: S.pages[S.page] || '', setRaw: (e) => this.commit(S.page, e.target.value.split('\n')), sections,
+      note: S.note, setNote: field('note'), days: [...S.diary.map(([d, lines]) => ({ n: 9999, day: d, lines })), ...notes].sort((a, b) => b.n - a.n),
+      saveNote: (e) => { e.preventDefault(); const x = S.note.trim(); if (x) this.setState({ note: '', diary: [[S.diary[0][0], [...S.diary[0][1], stamp().split(' ')[1] + ' ' + x]]] }); },
+      step: S.step, setStep: field('step'),
+      addStep: (e) => { e.preventDefault(); if (!t || !S.step.trim()) return; const l = S.pages[t.page].split('\n'); l.splice(t.i + 1 + t.steps.length, 0, '    - [ ] ' + S.step.trim()); this.commit(t.page, l, '', { step: '' }); },
+      draft: S.draft, setDraft: field('draft'), preview: draftLine,
+      draftPages: names.map((n) => chip(n, S.dPage === n, set({ dPage: n }))), draftDates: DATES.map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
+      draftFlags: [chip('* wichtig', S.dStar, set({ dStar: !S.dStar })), chip('! dringend', S.dUrgent, set({ dUrgent: !S.dUrgent }))],
+      addTodo: (e) => { e.preventDefault(); if (!S.draft.trim()) return; const l = S.pages[S.dPage].split('\n'); let at = l.indexOf('== Todos =='); if (at < 0) { l.push('== Todos =='); at = l.length - 1; } l.splice(at + 1, 0, draftLine); this.commit(S.dPage, l, 'Zu ' + S.dPage + ' hinzugefügt', { isNew: false, draft: '', dStar: false, dUrgent: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

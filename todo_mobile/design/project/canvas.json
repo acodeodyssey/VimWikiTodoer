@@ -1,0 +1,107 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-24T12:00:00Z"
+ },
+ "title": "Vimwiki Todo fürs iPhone",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Heute",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Todos.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Todos",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Neu.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Neues Todo",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Detail.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Todo bearbeiten",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Wiki.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Wiki",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Seite.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Wiki-Seite",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Quelltext.dc.html": {
+   "x": 940,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Seite bearbeiten",
+   "is_interactive": true,
+   "radius": 44
+  },
+  "Journal.dc.html": {
+   "x": 1410,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Journal",
+   "is_interactive": true,
+   "radius": 44
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Todos.dc.html",
+  "Neu.dc.html",
+  "Detail.dc.html",
+  "Wiki.dc.html",
+  "Seite.dc.html",
+  "Quelltext.dc.html",
+  "Journal.dc.html"
+ ],
+ "notes": {
+  "info": {
+   "x": -380,
+   "y": 0,
+   "w": 300,
+   "text": "Alle Inhalte sind erfundene Beispiele. Mit Play lässt sich jeder Screen bedienen. Ideen einfach als Notiz daneben kleben.",
+   "fill": "blue",
+   "size": "m"
+  }
+ },
+ "designSystems": []
+}
