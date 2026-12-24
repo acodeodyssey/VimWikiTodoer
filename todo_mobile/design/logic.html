@@ -39,7 +39,7 @@ class Component extends DCLogic {
       tab: { neu: 'heute', detail: 'heute', seite: 'wiki', quelltext: 'wiki' }[s] || s,
       page: s === 'seite' || s === 'quelltext' ? 'Umzug' : '', raw: s === 'quelltext',
       sel: s === 'detail' ? { page: 'Umzug', i: 3 } : null, isNew: s === 'neu',
-      draft: s === 'neu' ? 'Werkzeug zurückgeben' : '', dPage: 'Umzug', dDate: '28.12.', dStar: s === 'neu', dUrgent: false,
+      draft: '', dPage: 'Umzug', dDate: '28.12.', dStar: false, dUrgent: false,
       diary: [['Do 24.12.', ['09:40 Küche ist 3,10 m breit, die Zeile passt also.']]]
     };
   }
@@ -116,6 +116,7 @@ class Component extends DCLogic {
       remove: () => { const l = S.pages[t.page].split('\n'); l.splice(t.i, 1 + t.steps.length); this.commit(t.page, l, 'Gelöscht', { sel: null }); }
     } : { page: '', text: '', states: [], dates: [], flags: [], steps: [] };
     const draftLine = build({ indent: '', c: ' ', star: S.dStar, urgent: S.dUrgent, who: '', text: S.draft.trim() || '…', date: S.dDate, stamp: '' });
+    const addTodo = (e) => { e.preventDefault(); if (!S.draft.trim()) return; const l = S.pages[S.dPage].split('\n'); let at = l.indexOf('== Todos =='); if (at < 0) { l.push('== Todos =='); at = l.length - 1; } l.splice(at + 1, 0, draftLine); this.commit(S.dPage, l, 'Zu ' + S.dPage + ' hinzugefügt', { isNew: false, draft: '', dStar: false, dUrgent: false }); };
     const nav = {};
     for (const k of ['heute', 'todos', 'wiki', 'journal']) nav[k] = { go: set({ tab: k, page: '', raw: false, q: '' }), cur: S.tab === k ? 'page' : 'false', ink: S.tab === k ? '#97acc8' : '#a19c80' };
     const notes = names.flatMap((p) => { const out = []; let cur = null; for (const l of S.pages[p].split('\n')) { const h = /^=== (\d\d\.\d\d\.)\d{4} ===/.exec(l); if (h) out.push(cur = { n: num(h[1]), day: day(h[1]) + ' · ' + p, lines: [] }); else if (/^=/.test(l)) cur = null; else if (cur && l.trim()) cur.lines.push(l); } return out; });
@@ -134,11 +135,12 @@ class Component extends DCLogic {
       saveNote: (e) => { e.preventDefault(); const x = S.note.trim(); if (x) this.setState({ note: '', diary: [[S.diary[0][0], [...S.diary[0][1], stamp().split(' ')[1] + ' ' + x]]] }); },
       step: S.step, setStep: field('step'),
       addStep: (e) => { e.preventDefault(); if (!t || !S.step.trim()) return; const l = S.pages[t.page].split('\n'); l.splice(t.i + 1 + t.steps.length, 0, '    - [ ] ' + S.step.trim()); this.commit(t.page, l, '', { step: '' }); },
-      draft: S.draft, setDraft: field('draft'),
+      draft: S.draft, // a todo is one line in the wiki: Enter adds it, pasted line breaks become spaces
+      setDraft: (e) => this.setState({ draft: e.target.value.replace(/\s*\n\s*/g, ' ') }), draftKey: (e) => { if (e.key === 'Enter') addTodo(e); },
       dPage: S.dPage, setDPage: field('dPage'), draftPages: names.map((name) => ({ name })), dIso: iso(S.dDate), setDIso: (e) => { const [, m, d] = e.target.value.split('-'); this.setState({ dDate: d ? d + '.' + m + '.' : '' }); },
       draftDates: DATES.slice(0, 3).map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
       draftFlags: [chip('* wichtig', S.dStar, set({ dStar: !S.dStar })), chip('! dringend', S.dUrgent, set({ dUrgent: !S.dUrgent }))],
-      addTodo: (e) => { e.preventDefault(); if (!S.draft.trim()) return; const l = S.pages[S.dPage].split('\n'); let at = l.indexOf('== Todos =='); if (at < 0) { l.push('== Todos =='); at = l.length - 1; } l.splice(at + 1, 0, draftLine); this.commit(S.dPage, l, 'Zu ' + S.dPage + ' hinzugefügt', { isNew: false, draft: '', dStar: false, dUrgent: false }); }
+      addTodo
     };
   }
 }

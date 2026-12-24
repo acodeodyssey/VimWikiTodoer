@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 body{margin:0}
+#new::placeholder{color:#a19c80;opacity:1}
 #newdate::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 </style>
 </helmet>
@@ -116,7 +117,7 @@ body{margin:0}
 <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
 <button onClick="{{ close }}" aria-label="Schließen" style="position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, 0.62); cursor: pointer"></button>
 <section aria-label="Neues Todo" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 760px; overflow-y: auto; padding: 18px 16px 34px; background: #141b13; border-top: 1px solid #4c4f3f; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; gap: 16px"><header style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 600">Neues Todo</h2><button onClick="{{ close }}" style="border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; padding-left: 16px; color: #97acc8">Fertig</button></header>
-<form onSubmit="{{ addTodo }}" style="display: flex; flex-direction: column; gap: 16px"><div><label for="new" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Was ist zu tun?</label><input id="new" value="{{ draft }}" onChange="{{ setDraft }}" placeholder="Zum Beispiel: Kisten bestellen" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; font-size: 18px"></div>
+<form onSubmit="{{ addTodo }}" style="display: flex; flex-direction: column; gap: 16px"><textarea id="new" aria-label="Was ist zu tun?" value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ draftKey }}" enterkeyhint="done" placeholder="Was ist zu tun?" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; display: block; height: 132px; padding: 14px; font-size: 20px; line-height: 27px; resize: none"></textarea>
 <div><label for="newpage" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Seite</label><div style="position: relative"><select id="newpage" value="{{ dPage }}" onChange="{{ setDPage }}" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; height: 48px; padding: 0 44px 0 12px; appearance: none; -webkit-appearance: none; cursor: pointer"><sc-for list="{{ draftPages }}" as="p" hint-placeholder-count="4"><option value="{{ p.name }}">{{ p.name }}</option></sc-for></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#97acc8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 14px; top: 14px; pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><label for="newdate" style="font-size: 14px; line-height: 18px; color: #c5bf9c">Datum</label><div style="position: relative"><input id="newdate" type="date" min="2026-12-24" max="2027-05-31" value="{{ dIso }}" onChange="{{ setDIso }}" style="box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-radius: 10px; background: #070906; color: #f5ecc2; font: inherit; font-size: 16px; padding: 12px; height: 48px; padding: 0 44px 0 12px; text-align: left; appearance: none; -webkit-appearance: none; color-scheme: dark; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#97acc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 14px; top: 14px; pointer-events: none"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ draftDates }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 14px; line-height: 18px; color: #c5bf9c">Markierung</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ draftFlags }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.line }}; background: {{ c.bg }}; color: {{ c.ink }}; font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer">{{ c.label }}</button></sc-for></div></div>
@@ -165,7 +166,7 @@ class Component extends DCLogic {
       tab: { neu: 'heute', detail: 'heute', seite: 'wiki', quelltext: 'wiki' }[s] || s,
       page: s === 'seite' || s === 'quelltext' ? 'Umzug' : '', raw: s === 'quelltext',
       sel: s === 'detail' ? { page: 'Umzug', i: 3 } : null, isNew: s === 'neu',
-      draft: s === 'neu' ? 'Werkzeug zurückgeben' : '', dPage: 'Umzug', dDate: '28.12.', dStar: s === 'neu', dUrgent: false,
+      draft: '', dPage: 'Umzug', dDate: '28.12.', dStar: false, dUrgent: false,
       diary: [['Do 24.12.', ['09:40 Küche ist 3,10 m breit, die Zeile passt also.']]]
     };
   }
@@ -242,6 +243,7 @@ class Component extends DCLogic {
       remove: () => { const l = S.pages[t.page].split('\n'); l.splice(t.i, 1 + t.steps.length); this.commit(t.page, l, 'Gelöscht', { sel: null }); }
     } : { page: '', text: '', states: [], dates: [], flags: [], steps: [] };
     const draftLine = build({ indent: '', c: ' ', star: S.dStar, urgent: S.dUrgent, who: '', text: S.draft.trim() || '…', date: S.dDate, stamp: '' });
+    const addTodo = (e) => { e.preventDefault(); if (!S.draft.trim()) return; const l = S.pages[S.dPage].split('\n'); let at = l.indexOf('== Todos =='); if (at < 0) { l.push('== Todos =='); at = l.length - 1; } l.splice(at + 1, 0, draftLine); this.commit(S.dPage, l, 'Zu ' + S.dPage + ' hinzugefügt', { isNew: false, draft: '', dStar: false, dUrgent: false }); };
     const nav = {};
     for (const k of ['heute', 'todos', 'wiki', 'journal']) nav[k] = { go: set({ tab: k, page: '', raw: false, q: '' }), cur: S.tab === k ? 'page' : 'false', ink: S.tab === k ? '#97acc8' : '#a19c80' };
     const notes = names.flatMap((p) => { const out = []; let cur = null; for (const l of S.pages[p].split('\n')) { const h = /^=== (\d\d\.\d\d\.)\d{4} ===/.exec(l); if (h) out.push(cur = { n: num(h[1]), day: day(h[1]) + ' · ' + p, lines: [] }); else if (/^=/.test(l)) cur = null; else if (cur && l.trim()) cur.lines.push(l); } return out; });
@@ -260,11 +262,12 @@ class Component extends DCLogic {
       saveNote: (e) => { e.preventDefault(); const x = S.note.trim(); if (x) this.setState({ note: '', diary: [[S.diary[0][0], [...S.diary[0][1], stamp().split(' ')[1] + ' ' + x]]] }); },
       step: S.step, setStep: field('step'),
       addStep: (e) => { e.preventDefault(); if (!t || !S.step.trim()) return; const l = S.pages[t.page].split('\n'); l.splice(t.i + 1 + t.steps.length, 0, '    - [ ] ' + S.step.trim()); this.commit(t.page, l, '', { step: '' }); },
-      draft: S.draft, setDraft: field('draft'),
+      draft: S.draft, // a todo is one line in the wiki: Enter adds it, pasted line breaks become spaces
+      setDraft: (e) => this.setState({ draft: e.target.value.replace(/\s*\n\s*/g, ' ') }), draftKey: (e) => { if (e.key === 'Enter') addTodo(e); },
       dPage: S.dPage, setDPage: field('dPage'), draftPages: names.map((name) => ({ name })), dIso: iso(S.dDate), setDIso: (e) => { const [, m, d] = e.target.value.split('-'); this.setState({ dDate: d ? d + '.' + m + '.' : '' }); },
       draftDates: DATES.slice(0, 3).map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
       draftFlags: [chip('* wichtig', S.dStar, set({ dStar: !S.dStar })), chip('! dringend', S.dUrgent, set({ dUrgent: !S.dUrgent }))],
-      addTodo: (e) => { e.preventDefault(); if (!S.draft.trim()) return; const l = S.pages[S.dPage].split('\n'); let at = l.indexOf('== Todos =='); if (at < 0) { l.push('== Todos =='); at = l.length - 1; } l.splice(at + 1, 0, draftLine); this.commit(S.dPage, l, 'Zu ' + S.dPage + ' hinzugefügt', { isNew: false, draft: '', dStar: false, dUrgent: false }); }
+      addTodo
     };
   }
 }
