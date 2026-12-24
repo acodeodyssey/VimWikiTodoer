@@ -129,7 +129,7 @@ class Component extends DCLogic {
       nLate: due.filter((x) => x.date !== TODAY).length, nOpen: open.length, today: due.map((x) => this.row(x)), noToday: !due.length, done: done.map((x) => this.row(x)),
       lanes: Object.keys(LANES).map((k) => ({ ...chip(LANES[k][0], S.lane === k, set({ lane: k })), n: shown.filter(LANES[k][1]).length })),
       laneTitle: LANES[S.lane][0], lane, laneEmpty: !lane.length,
-      filters: ['', ...names].map((n) => chip(n || 'Alle', S.filter === n, set({ filter: n }))),
+      filter: S.filter, setFilter: field('filter'), filters: [{ name: '', label: 'Alle Seiten' }, ...names.map((name) => ({ name, label: name }))],
       q: S.q, setQ: field('q'), searching: !!q, notSearching: !q, hits, noHits: !hits.length,
       pageTiles: names.map((n, i) => { const o = open.filter((x) => x.page === n), l = o.filter((x) => x.date && num(x.date) < num(TODAY)).length; return { name: n, n: o.length, span: i % 3 === 0 ? 2 : 1, info: l ? l + ' überfällig' : 'offen', open: set({ page: n, raw: false }) }; }),
       page: S.page, back: set({ page: '', raw: false }), raw: S.raw, reading: !S.raw, rawLabel: S.raw ? 'Lesen' : 'Bearbeiten', toggleRaw: set({ raw: !S.raw }), rawText: S.pages[S.page] || '', setRaw: (e) => this.commit(S.page, e.target.value.split('\n')), sections,
@@ -139,7 +139,7 @@ class Component extends DCLogic {
       addStep: (e) => { e.preventDefault(); if (!t || !S.step.trim()) return; const l = S.pages[t.page].split('\n'); l.splice(t.i + 1 + t.steps.length, 0, '    - [ ] ' + S.step.trim()); this.commit(t.page, l, '', { step: '' }); },
       draft: S.draft, // a todo is one line in the wiki: Enter adds it, pasted line breaks become spaces
       setDraft: (e) => this.setState({ draft: e.target.value.replace(/\s*\n\s*/g, ' ') }), draftKey: (e) => { if (e.key === 'Enter') addTodo(e); },
-      dPage: S.dPage, setDPage: field('dPage'), draftPages: names.map((name) => ({ name })), dIso: iso(S.dDate), setDIso: (e) => this.setState({ dDate: fromIso(e.target.value) }),
+      dPage: S.dPage, setDPage: field('dPage'), draftPages: names.map((name) => ({ name, label: name })), dIso: iso(S.dDate), setDIso: (e) => this.setState({ dDate: fromIso(e.target.value) }),
       draftDates: DATES.map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
       draftFlags: [chip('* wichtig', S.dStar, set({ dStar: !S.dStar })), chip('! dringend', S.dUrgent, set({ dUrgent: !S.dUrgent }))],
       addTodo

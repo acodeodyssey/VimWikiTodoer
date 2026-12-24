@@ -41,6 +41,9 @@ FIELD = "box-sizing: border-box; width: 100%; border: 1px solid #4c4f3f; border-
 PRIMARY = "border: 0; border-radius: 10px; background: #97acc8; color: #070906; font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; cursor: pointer"
 H1 = "margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em"
 
+def select(id, value, change, options, extra=""):
+    return f'''<div style="position: relative"><select id="{id}"{extra} value="{{{{ {value} }}}}" onChange="{{{{ {change} }}}}" style="{FIELD} height: 48px; padding: 0 44px 0 12px; appearance: none; -webkit-appearance: none; cursor: pointer"><sc-for list="{{{{ {options} }}}}" as="p" hint-placeholder-count="4"><option value="{{{{ p.name }}}}">{{{{ p.label }}}}</option></sc-for></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#97acc8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 14px; top: 14px; pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div>'''
+
 heute = f'''<header><p style="margin: 0 0 2px; font-size: 15px; color: #a19c80">Donnerstag, 24. Dezember</p><h1 style="{H1}">Heute</h1></header>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 10px">
 <section style="{BOX} grid-column: span 2; padding: 18px 14px 12px">{label("Nächster Termin")}<p style="margin: 0; {MONO} font-size: 26px; line-height: 32px; color: #97acc8">14:00</p><p style="margin: 0; font-size: 15px; line-height: 20px">Kaffee mit Mara</p></section>
@@ -51,7 +54,7 @@ heute = f'''<header><p style="margin: 0 0 2px; font-size: 15px; color: #a19c80">
 </div>'''
 todos = f'''<h1 style="{H1}">Todos</h1>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{{{ lanes }}}}" as="c" hint-placeholder-count="4"><button onClick="{{{{ c.pick }}}}" aria-pressed="{{{{ c.on }}}}" style="border: 1px solid {{{{ c.line }}}}; background: {{{{ c.bg }}}}; color: {{{{ c.ink }}}}; font: inherit; font-size: 14px; line-height: 18px; min-height: 60px; padding: 4px 2px; border-radius: 12px; cursor: pointer"><span style="display: block; {MONO} font-size: 20px; line-height: 26px">{{{{ c.n }}}}</span>{{{{ c.label }}}}</button></sc-for></div>
-{chips("filters")}
+{select("filter", "filter", "setFilter", "filters", ' aria-label="Seite"')}
 <section style="{BOX} padding: 12px 0 0">{label("{{ laneTitle }}", "#97acc8")}{rows("lane", 5)}{iff("laneEmpty", '<p style="margin: 0; padding: 10px 14px 18px; color: #a19c80">Hier liegt gerade nichts.</p>')}</section>'''
 wiki = f'''<h1 style="{H1}">Wiki</h1>
 <div><label for="q" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Alle Seiten durchsuchen</label><input id="q" type="search" value="{{{{ q }}}}" onChange="{{{{ setQ }}}}" placeholder="Wort oder Seitenname" style="{FIELD}"></div>
@@ -80,7 +83,7 @@ detail = sheet("Todo", f'''<div><label for="edit" style="display: block; margin-
 <form onSubmit="{{{{ addStep }}}}" style="display: flex; gap: 8px"><input id="step" aria-label="Neuer Schritt" value="{{{{ step }}}}" onChange="{{{{ setStep }}}}" placeholder="Schritt hinzufügen" style="{FIELD} flex: 1; min-width: 0"><button type="submit" style="{PRIMARY}">Anfügen</button></form></div>
 <button onClick="{{{{ sel.remove }}}}" style="{BTN} align-self: flex-start; min-height: 44px; color: #e07f7d">Todo löschen</button>''').replace("flex-direction: column; gap: 16px", "flex-direction: column; gap: 14px", 1)
 neu = sheet("Neues Todo", f'''<form onSubmit="{{{{ addTodo }}}}" style="display: flex; flex-direction: column; gap: 16px"><textarea id="new" aria-label="Was ist zu tun?" value="{{{{ draft }}}}" onChange="{{{{ setDraft }}}}" onKeyDown="{{{{ draftKey }}}}" enterkeyhint="done" placeholder="Was ist zu tun?" style="{FIELD} display: block; height: 132px; padding: 14px; font-size: 20px; line-height: 27px; resize: none"></textarea>
-<div><label for="newpage" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Seite</label><div style="position: relative"><select id="newpage" value="{{{{ dPage }}}}" onChange="{{{{ setDPage }}}}" style="{FIELD} height: 48px; padding: 0 44px 0 12px; appearance: none; -webkit-appearance: none; cursor: pointer"><sc-for list="{{{{ draftPages }}}}" as="p" hint-placeholder-count="4"><option value="{{{{ p.name }}}}">{{{{ p.name }}}}</option></sc-for></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#97acc8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 14px; top: 14px; pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div></div>
+<div><label for="newpage" style="display: block; margin-bottom: 6px; font-size: 14px; color: #c5bf9c">Seite</label>{select("newpage", "dPage", "setDPage", "draftPages")}</div>
 {date_field("newdate", "2026-12-24", "dIso", "setDIso", "draftDates")}
 {group("Markierung", chips("draftFlags").replace("display: flex; flex-wrap: wrap;", "display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", 1))}
 <button type="submit" style="{PRIMARY}">Hinzufügen</button></form>''')
