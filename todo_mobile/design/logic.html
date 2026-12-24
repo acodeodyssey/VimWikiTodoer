@@ -134,7 +134,7 @@ class Component extends DCLogic {
       saveNote: (e) => { e.preventDefault(); const x = S.note.trim(); if (x) this.setState({ note: '', diary: [[S.diary[0][0], [...S.diary[0][1], stamp().split(' ')[1] + ' ' + x]]] }); },
       step: S.step, setStep: field('step'),
       addStep: (e) => { e.preventDefault(); if (!t || !S.step.trim()) return; const l = S.pages[t.page].split('\n'); l.splice(t.i + 1 + t.steps.length, 0, '    - [ ] ' + S.step.trim()); this.commit(t.page, l, '', { step: '' }); },
-      draft: S.draft, setDraft: field('draft'), preview: draftLine,
+      draft: S.draft, setDraft: field('draft'),
       dPage: S.dPage, setDPage: field('dPage'), draftPages: names.map((name) => ({ name })), dIso: iso(S.dDate), setDIso: (e) => { const [, m, d] = e.target.value.split('-'); this.setState({ dDate: d ? d + '.' + m + '.' : '' }); },
       draftDates: DATES.slice(0, 3).map(([l, d]) => chip(l, S.dDate === d, set({ dDate: d }))),
       draftFlags: [chip('* wichtig', S.dStar, set({ dStar: !S.dStar })), chip('! dringend', S.dUrgent, set({ dUrgent: !S.dUrgent }))],
